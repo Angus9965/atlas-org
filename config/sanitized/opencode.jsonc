@@ -1,0 +1,79 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "bifrost": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Bifrost (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1/v1",
+        "apiKey": "<MASKED>",
+        "headers": {
+          "x-bf-vk": "<MASKED>"
+        }
+      },
+    "models": {
+    "nvidia/deepseek-ai/deepseek-v4.1-flash": {
+        "name": "nvidia/deepseek-ai/deepseek-v4.1-flash"
+    },
+    "nvidia/minimaxai/minimax-m3.1-flash": {
+        "name": "nvidia/minimaxai/minimax-m3.1-flash"
+    },
+    "nvidia/mistralai/mistral-large-4-1t-a52b": {
+        "name": "nvidia/mistralai/mistral-large-4-1t-a52b"
+    },
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+        "name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+    },
+    "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
+        "name": "nvidia/nvidia/nemotron-3.5-bolt-e4b"
+    },
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": {
+        "name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b": {
+        "name": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    "nvidia/z-ai/glm-5.3-flash": {
+        "name": "nvidia/z-ai/glm-5.3-flash"
+    },
+    "nvidia/moonshotai/kimi-k3.1-pro": {
+        "name": "Kimi K3.1 Pro"
+    }
+}
+    },
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "hf.co/ggml-org/Qwen3.8-27B-GGUF:Q4_K_M": {
+          "name": "hf.co/ggml-org/Qwen3.8-27B-GGUF:Q4_K_M"
+        },
+        "huihui_ai/qwen3.5-abliterated:9b": {
+          "name": "huihui_ai/qwen3.5-abliterated:9b"
+        },
+        "kimi-k3:cloud": {
+          "name": "kimi-k3:cloud"
+        },
+        "qwen3.5:9b-q4_K_M": {
+          "name": "qwen3.5:9b-q4_K_M"
+        },
+        "qwen2.5-coder:14b": {
+          "name": "qwen2.5-coder:14b"
+        },
+        "qwen2.5:14b-instruct": {
+          "name": "qwen2.5:14b-instruct"
+        },
+        "llama3:8b": {
+          "name": "llama3:8b"
+        },
+        "llama3:latest": {
+          "name": "llama3:latest"
+        }
+      }
+    }
+  },
+  "model": "bifrost/nvidia/mistralai/mistral-large-4-1t-a52b"
+}

@@ -1,0 +1,10 @@
+NAME                                      ID              SIZE      MODIFIED
+qwen3.5:9b                                56671c2ab938    6.6 GB    2 hours ago
+hf.co/ggml-org/Qwen3.8-27B-GGUF:Q4_K_M    7541a73a3a9e    20 GB     4 days ago
+huihui_ai/qwen3.5-abliterated:9b          92a443adb124    6.6 GB    2 weeks ago
+kimi-k3:cloud                             630e737485bd    -         3 weeks ago
+qwen3.5:9b-q4_K_M                         56671c2ab938    6.6 GB    3 weeks ago
+qwen2.5-coder:14b                         9ec8897f747e    9.0 GB    2 months ago
+qwen2.5:14b-instruct                      7cdf5a0187d5    9.0 GB    2 months ago
+llama3:8b                                 365c0bd3c000    4.7 GB    6 months ago
+llama3:latest                             365c0bd3c000    4.7 GB    6 months ago

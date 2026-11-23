@@ -1,0 +1,225 @@
+{
+  "$schema": "https://www.getbifrost.ai/schema",
+  "version": 2,
+  "config_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {
+      "path": "/var/lib/bifrost/data/config.db"
+    }
+  },
+  "logs_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {
+      "path": "/var/lib/bifrost/data/logs.db"
+    }
+  },
+  "client": {
+    "enable_logging": true,
+    "disable_content_logging": false,
+    "allow_direct_keys": true,
+    "enforce_auth_on_inference": true
+  },
+  "governance": {
+    "auth_config": {
+      "is_enabled": false
+    },
+    "virtual_keys": [
+      {
+        "id": "local-codex",
+        "value": "env.BIFROST_QUICKSTART_VK",
+        "name": "Local Codex Router",
+        "provider_configs": [
+          {
+            "allowed_models": [
+              "regex:.*"
+            ],
+            "key_ids": [
+              "*"
+            ],
+            "blacklisted_models": [],
+            "provider": "openai"
+          },
+          {
+            "allowed_models": [
+              "nvidia/nemotron-3-ultra-550b-a55b",
+              "nvidia/nemotron-3.5-lightning-30b-a3b",
+              "nvidia/nemotron-3.5-bolt-e4b",
+              "nvidia/nemotron-3.5-super-vl-120b-a12b",
+              "deepseek-ai/deepseek-v4.1-flash",
+              "z-ai/glm-5.3-flash",
+              "minimaxai/minimax-m3.1-flash",
+              "mistralai/mistral-large-4-1t-a52b"
+            ],
+            "key_ids": [
+              "*"
+            ],
+            "blacklisted_models": [],
+            "provider": "nvidia"
+          }
+        ],
+        "is_active": true
+      },
+      {
+        "id": "local-codex-prev",
+        "value": "env.BIFROST_PREV_VK",
+        "name": "Local Codex Router (Previous)",
+        "provider_configs": [
+          {
+            "allowed_models": [
+              "regex:.*"
+            ],
+            "key_ids": [
+              "*"
+            ],
+            "blacklisted_models": [],
+            "provider": "openai"
+          },
+          {
+            "allowed_models": [
+              "nvidia/nemotron-3-ultra-550b-a55b",
+              "nvidia/nemotron-3.5-lightning-30b-a3b",
+              "nvidia/nemotron-3.5-bolt-e4b",
+              "nvidia/nemotron-3.5-super-vl-120b-a12b",
+              "deepseek-ai/deepseek-v4.1-flash",
+              "z-ai/glm-5.3-flash",
+              "minimaxai/minimax-m3.1-flash",
+              "mistralai/mistral-large-4-1t-a52b"
+            ],
+            "key_ids": [
+              "*"
+            ],
+            "blacklisted_models": [],
+            "provider": "nvidia"
+          }
+        ],
+        "is_active": true
+      }
+    ]
+  },
+  "providers": {
+    "openai": {
+      "keys": []
+    },
+    "nvidia": {
+      "keys": [
+        {
+          "value": "env.NVIDIA_API_KEY",
+          "weight": 1,
+          "name": "NVIDIA API Catalog",
+          "models": [
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "nvidia/nemotron-3.5-lightning-30b-a3b",
+            "nvidia/nemotron-3.5-bolt-e4b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "deepseek-ai/deepseek-v4.1-flash",
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "mistralai/mistral-large-4-1t-a52b"
+          ]
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai",
+        "allowed_requests": {
+          "responses_stream": false,
+          "list_models": true,
+          "responses": false,
+          "chat_completion": true,
+          "chat_completion_stream": true
+        },
+        "request_path_overrides": {
+          "chat_completion": "/v1/chat/completions",
+          "chat_completion_stream": "/v1/chat/completions"
+        }
+      },
+      "network_config": {
+        "base_url": "https://integrate.api.nvidia.com",
+        "default_request_timeout_in_seconds": 900
+      }
+    }
+  },
+  "plugins": [
+    {
+      "enabled": true,
+      "config": {
+        "is_vk_mandatory": true
+      },
+      "name": "governance"
+    },
+    {
+      "enabled": true,
+      "config": {
+        "image_generation_model": "openai/gpt-6-luna",
+        "instructions_template": "You are a coding agent. Follow the user instructions and use the available tools carefully.",
+        "providers": {
+          "openai": {
+            "credential_mode": "<MASKED>",
+            "adapter": "native",
+            "discover_models": true,
+            "responses_mode": "native"
+          },
+          "nvidia": {
+            "display_name": "NVIDIA API Catalog",
+            "discover_models": true,
+            "credential_mode": "<MASKED>",
+            "responses_mode": "chat_polyfill",
+            "adapter": "openai-chat",
+            "codex_defaults": {
+              "input_modalities": [
+                "text"
+              ],
+              "context_window": 131072
+            }
+          }
+        },
+        "models": {
+          "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+            "provider": "nvidia",
+            "upstream_model": "nvidia/nemotron-3-ultra-550b-a55b",
+            "codex": {}
+          },
+          "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": {
+            "provider": "nvidia",
+            "upstream_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+            "codex": {}
+          },
+          "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
+            "provider": "nvidia",
+            "upstream_model": "nvidia/nemotron-3.5-bolt-e4b",
+            "codex": {}
+          },
+          "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b": {
+            "provider": "nvidia",
+            "upstream_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "codex": {}
+          },
+          "nvidia/deepseek-ai/deepseek-v4.1-flash": {
+            "provider": "nvidia",
+            "upstream_model": "deepseek-ai/deepseek-v4.1-flash",
+            "codex": {}
+          },
+          "nvidia/z-ai/glm-5.3-flash": {
+            "provider": "nvidia",
+            "upstream_model": "z-ai/glm-5.3-flash",
+            "codex": {}
+          },
+          "nvidia/minimaxai/minimax-m3.1-flash": {
+            "provider": "nvidia",
+            "upstream_model": "minimaxai/minimax-m3.1-flash",
+            "codex": {}
+          },
+          "nvidia/mistralai/mistral-large-4-1t-a52b": {
+            "provider": "nvidia",
+            "upstream_model": "mistralai/mistral-large-4-1t-a52b",
+            "codex": {}
+          }
+        },
+        "version": 1
+      },
+      "name": "codex-model-router",
+      "path": "/lib/bifrost/plugins/codex-model-router.so"
+    }
+  ]
+}

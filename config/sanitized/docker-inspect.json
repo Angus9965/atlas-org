@@ -1,0 +1,782 @@
+[
+    {
+        "Id": "72d61a2d9275b451a9fa24ae06b6f749c2501595c1b41d63424dda40e8c4b0ca",
+        "Created": "2026-11-15T15:47:00.920433333Z",
+        "Path": "/bin/gateway",
+        "Args": [],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 522,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-22T17:48:29.349662157Z",
+            "FinishedAt": "2026-11-22T17:48:15.878358985Z"
+        },
+        "Image": "sha256:079f73a224f9a96651305367ac8695186aa58586a40812baebb8ff71f3d87f4c",
+        "ResolvConfPath": "/var/lib/docker/containers/72d61a2d9275b451a9fa24ae06b6f749c2501595c1b41d63424dda40e8c4b0ca/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/72d61a2d9275b451a9fa24ae06b6f749c2501595c1b41d63424dda40e8c4b0ca/hostname",
+        "HostsPath": "/var/lib/docker/containers/72d61a2d9275b451a9fa24ae06b6f749c2501595c1b41d63424dda40e8c4b0ca/hosts",
+        "LogPath": "",
+        "Name": "/bifrost-model-router-gateway",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/angus/.local/state/bifrost-model-router/config.json:/etc/bifrost/config.json:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "local",
+                "Config": {}
+            },
+            "NetworkMode": "bifrost-model-router",
+            "PortBindings": {
+                "8082/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "80"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/angus/.local/state/bifrost-model-router/config.json",
+                "Destination": "/etc/bifrost/config.json",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "72d61a2d9275",
+            "Domainname": "",
+            "User": "65532:65532",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "8080/tcp": {},
+                "8082/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "GATEWAY_ADDR=0.0.0.0:8082",
+                "BIFROST_UPSTREAM_URL=http://bifrost-model-router-core:8080",
+                "BIFROST_APP_DIR=/var/lib/bifrost",
+                "BIFROST_CONFIG_FILE=/etc/bifrost/config.json",
+                "BIFROST_HOST=127.0.0.1",
+                "BIFROST_PORT=8080",
+                "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt",
+                "TZDIR=/share/zoneinfo"
+            ],
+            "Cmd": null,
+            "Image": "ghcr.io/applyinnovations/bifrost-model-router:main",
+            "Volumes": null,
+            "WorkingDir": "/var/lib/bifrost",
+            "Entrypoint": [
+                "/bin/gateway"
+            ],
+            "Labels": {
+                "desktop.docker.io/wsl-distro": "Ubuntu",
+                "org.opencontainers.image.licenses": "Apache-2.0",
+                "org.opencontainers.image.source": "https://github.com/applyinnovations/bifrost-model-router",
+                "org.opencontainers.image.title": "Bifrost Model Router",
+                "org.opencontainers.image.version": "0.1.0-dev"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "eb9daf7d187bd8d4c24fdd4e73a984998177fd0ce44dcc1e45e3b74882885e3e",
+            "SandboxKey": "/var/run/docker/netns/eb9daf7d187b",
+            "Ports": {
+                "8082/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "80"
+                    }
+                ]
+            },
+            "Networks": {
+                "bifrost-model-router": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "677a16dd0969cf978dc3e64e5219646cf3a1ad2f212e4580a992df531671c66e",
+                    "EndpointID": "ef4c82cf422aa98f4209102509665bb988af03b84d23aeb154dc192ca46aa22b",
+                    "Gateway": "172.18.0.1",
+                    "IPAddress": "172.18.0.2",
+                    "MacAddress": "46:bd:ea:89:f5:c1",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "bifrost-model-router-gateway",
+                        "72d61a2d9275"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:079f73a224f9a96651305367ac8695186aa58586a40812baebb8ff71f3d87f4c",
+            "size": 6205,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    },
+    {
+        "Id": "fef859ff47dce648f51fc96adcda0d8f8a99489fcc1f24a416d6a675d9721b80",
+        "Created": "2026-11-15T15:47:00.529545287Z",
+        "Path": "/bin/bifrost-model-router-server",
+        "Args": [],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 14594,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-22T23:09:54.261999881Z",
+            "FinishedAt": "2026-11-22T23:09:53.973580427Z"
+        },
+        "Image": "sha256:079f73a224f9a96651305367ac8695186aa58586a40812baebb8ff71f3d87f4c",
+        "ResolvConfPath": "/var/lib/docker/containers/fef859ff47dce648f51fc96adcda0d8f8a99489fcc1f24a416d6a675d9721b80/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/fef859ff47dce648f51fc96adcda0d8f8a99489fcc1f24a416d6a675d9721b80/hostname",
+        "HostsPath": "/var/lib/docker/containers/fef859ff47dce648f51fc96adcda0d8f8a99489fcc1f24a416d6a675d9721b80/hosts",
+        "LogPath": "",
+        "Name": "/bifrost-model-router-core",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "bifrost-model-router-data:/var/lib/bifrost",
+                "/run/desktop/mnt/host/wsl/docker-desktop-bind-mounts/Ubuntu/06dbbf545085c0da76cffa4145b98e25514e9d195db314e9bf9eb0a67c537885:/etc/bifrost/config.json:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "local",
+                "Config": {}
+            },
+            "NetworkMode": "bifrost-model-router",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/run/desktop/mnt/host/wsl/docker-desktop-bind-mounts/Ubuntu/06dbbf545085c0da76cffa4145b98e25514e9d195db314e9bf9eb0a67c537885",
+                "Destination": "/etc/bifrost/config.json",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "bifrost-model-router-data",
+                "Source": "/var/lib/docker/volumes/bifrost-model-router-data/_data",
+                "Destination": "/var/lib/bifrost",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "fef859ff47dc",
+            "Domainname": "",
+            "User": "65532:65532",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "8080/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "NVIDIA_API_KEY=<MASKED>",
+                "BIFROST_PREV_VK=<MASKED>",
+                "BIFROST_APP_DIR=/var/lib/bifrost/data",
+                "BIFROST_HOST=0.0.0.0",
+                "BIFROST_QUICKSTART_VK=<MASKED>",
+                "BIFROST_CONFIG_FILE=/etc/bifrost/config.json",
+                "BIFROST_PORT=8080",
+                "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt",
+                "TZDIR=/share/zoneinfo"
+            ],
+            "Cmd": null,
+            "Image": "ghcr.io/applyinnovations/bifrost-model-router:main",
+            "Volumes": null,
+            "WorkingDir": "/var/lib/bifrost/data",
+            "Entrypoint": [
+                "/bin/bifrost-model-router-server"
+            ],
+            "Labels": {
+                "desktop.docker.io/wsl-distro": "Ubuntu",
+                "org.opencontainers.image.licenses": "Apache-2.0",
+                "org.opencontainers.image.source": "https://github.com/applyinnovations/bifrost-model-router",
+                "org.opencontainers.image.title": "Bifrost Model Router",
+                "org.opencontainers.image.version": "0.1.0-dev"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "fabc74f44272748204e998f95dc9d4c09da620a1b7cd3bbc0f8f66868ac8b5ac",
+            "SandboxKey": "/var/run/docker/netns/fabc74f44272",
+            "Ports": {
+                "8080/tcp": null
+            },
+            "Networks": {
+                "bifrost-model-router": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "677a16dd0969cf978dc3e64e5219646cf3a1ad2f212e4580a992df531671c66e",
+                    "EndpointID": "89447fcc483b457a316f9f2a98f037d31f72271bcb93798574ac0be24305a5d6",
+                    "Gateway": "172.18.0.1",
+                    "IPAddress": "172.18.0.3",
+                    "MacAddress": "66:88:b0:29:bb:55",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "bifrost-model-router-core",
+                        "fef859ff47dc"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:079f73a224f9a96651305367ac8695186aa58586a40812baebb8ff71f3d87f4c",
+            "size": 6205,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    },
+    {
+        "Id": "d22c8e6d4f927ea19961cd831b5cb7d40a487ff4f1ebfa6754637d7b570f588f",
+        "Created": "2026-11-07T17:52:15.693889818Z",
+        "Path": "bash",
+        "Args": [
+            "start.sh"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 669,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-22T17:48:31.760812264Z",
+            "FinishedAt": "2026-11-22T17:48:15.878400355Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-11-22T23:42:45.229149661Z",
+                        "End": "2026-11-22T23:42:45.291409816Z",
+                        "ExitCode": 0,
+                        "Output": "true\n"
+                    },
+                    {
+                        "Start": "2026-11-22T23:43:15.292566494Z",
+                        "End": "2026-11-22T23:43:15.353180316Z",
+                        "ExitCode": 0,
+                        "Output": "true\n"
+                    },
+                    {
+                        "Start": "2026-11-22T23:43:45.354476503Z",
+                        "End": "2026-11-22T23:43:45.408865733Z",
+                        "ExitCode": 0,
+                        "Output": "true\n"
+                    },
+                    {
+                        "Start": "2026-11-22T23:44:15.409320034Z",
+                        "End": "2026-11-22T23:44:15.463680064Z",
+                        "ExitCode": 0,
+                        "Output": "true\n"
+                    },
+                    {
+                        "Start": "2026-11-22T23:44:45.464581573Z",
+                        "End": "2026-11-22T23:44:45.521230121Z",
+                        "ExitCode": 0,
+                        "Output": "true\n"
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:975e3965dcf5832804d2f77e167920794757027c5a2046917d42023d75fac431",
+        "ResolvConfPath": "/var/lib/docker/containers/d22c8e6d4f927ea19961cd831b5cb7d40a487ff4f1ebfa6754637d7b570f588f/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/d22c8e6d4f927ea19961cd831b5cb7d40a487ff4f1ebfa6754637d7b570f588f/hostname",
+        "HostsPath": "/var/lib/docker/containers/d22c8e6d4f927ea19961cd831b5cb7d40a487ff4f1ebfa6754637d7b570f588f/hosts",
+        "LogPath": "",
+        "Name": "/openwebui",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "openwebui-data:/app/backend/data"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "local",
+                "Config": {}
+            },
+            "NetworkMode": "openwebui-net",
+            "PortBindings": {
+                "8080/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "3000"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": [
+                "host.docker.internal:host-gateway"
+            ],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "openwebui-data",
+                "Source": "/var/lib/docker/volumes/openwebui-data/_data",
+                "Destination": "/app/backend/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "d22c8e6d4f92",
+            "Domainname": "",
+            "User": "0:0",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "8080/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "OLLAMA_BASE_URL=http://host.docker.internal:11434",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=<MASKED>",
+                "PYTHON_VERSION=3.12.16",
+                "PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+                "PYTHONUNBUFFERED=1",
+                "ENV=prod",
+                "PORT=8080",
+                "USE_OLLAMA_DOCKER=false",
+                "USE_CUDA_DOCKER=false",
+                "USE_SLIM_DOCKER=false",
+                "USE_CUDA_DOCKER_VER=cu128",
+                "USE_EMBEDDING_MODEL_DOCKER=sentence-transformers/all-MiniLM-L6-v2",
+                "USE_RERANKING_MODEL_DOCKER=",
+                "USE_AUXILIARY_EMBEDDING_MODEL_DOCKER=TaylorAI/bge-micro-v2",
+                "OPENAI_API_BASE_URL=",
+                "OPENAI_API_KEY=",
+                "WEBUI_SECRET_KEY=",
+                "SCARF_NO_ANALYTICS=true",
+                "DO_NOT_TRACK=true",
+                "ANONYMIZED_TELEMETRY=false",
+                "WHISPER_MODEL=base",
+                "WHISPER_MODEL_DIR=/app/backend/data/cache/whisper/models",
+                "RAG_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2",
+                "RAG_RERANKING_MODEL=",
+                "AUXILIARY_EMBEDDING_MODEL=TaylorAI/bge-micro-v2",
+                "SENTENCE_TRANSFORMERS_HOME=/app/backend/data/cache/embedding/models",
+                "TIKTOKEN_ENCODING_NAME=<MASKED>",
+                "TIKTOKEN_CACHE_DIR=<MASKED>",
+                "HF_HOME=/app/backend/data/cache/embedding/models",
+                "HOME=/root",
+                "UV_LINK_MODE=copy",
+                "WEBUI_BUILD_HASH=c38885a1a737da4968f157092f304f3b5481d0bf",
+                "DOCKER=true"
+            ],
+            "Cmd": [
+                "bash",
+                "start.sh"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "curl --silent --fail http://localhost:${PORT:-8080}/health | jq -ne 'input.status == true' || exit 1"
+                ]
+            },
+            "Image": "ghcr.io/open-webui/open-webui:main",
+            "Volumes": null,
+            "WorkingDir": "/app/backend",
+            "Entrypoint": null,
+            "Labels": {
+                "org.opencontainers.image.created": "2026-11-03T12:22:42.284Z",
+                "org.opencontainers.image.description": "User-friendly AI Interface (Supports Ollama, OpenAI API, ...)",
+                "org.opencontainers.image.licenses": "NOASSERTION",
+                "org.opencontainers.image.revision": "c38885a1a737da4968f157092f304f3b5481d0bf",
+                "org.opencontainers.image.source": "https://github.com/open-webui/open-webui",
+                "org.opencontainers.image.title": "open-webui",
+                "org.opencontainers.image.url": "https://github.com/open-webui/open-webui",
+                "org.opencontainers.image.version": "main"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "b0a410abfe2f659962e7297a77bde112d2d5eb2dc9a8ffb229dbc91993ba4020",
+            "SandboxKey": "/var/run/docker/netns/b0a410abfe2f",
+            "Ports": {
+                "8080/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "3000"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "3000"
+                    }
+                ]
+            },
+            "Networks": {
+                "openwebui-net": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "83e5bb45dd60d46a7bbab62450d8a4c1a3f6ce203d9c4f3e91d94fff6acd8dcf",
+                    "EndpointID": "878da350321c71c92324a46432092e3aa6a6f4ca0a082498f4adced5f87b12c7",
+                    "Gateway": "172.19.0.1",
+                    "IPAddress": "172.19.0.2",
+                    "MacAddress": "8e:41:f3:b5:83:66",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "openwebui",
+                        "d22c8e6d4f92"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:5defa46451d991ddb0105211593c075149c7018f193191ad94b52603bda3cf1c",
+            "size": 3899,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]

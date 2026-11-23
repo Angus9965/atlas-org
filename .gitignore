@@ -1,0 +1,43 @@
+# Secrets — never commit credentials
+.env
+.env.*
+*.secret
+*.key
+auth.json
+credentials/
+**/credentials/
+openclaw.json
+config.toml
+bifrost-config.json
+opencode.jsonc
+
+# Allow only the verified, masked documentation copies of ignored config names.
+!config/sanitized/openclaw.json
+!config/sanitized/opencode.jsonc
+!config/sanitized/bifrost-config.json
+
+# Databases and runtime state
+*.sqlite
+*.sqlite-*
+*.db
+*.db-wal
+*.db-shm
+*.lock
+
+# Archives / large artifacts
+*.tar.gz
+*.tar
+*.zip
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+.cache/
+*.pyc
+
+# Logs
+*.log
+
+# Local scratch
+scratch/
+tmp/

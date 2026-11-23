@@ -1,0 +1,393 @@
+{
+  "wizard": {
+    "securityAcknowledgedAt": "2026-11-01T23:48:46.524Z",
+    "accessMode": "full",
+    "lastRunAt": "2026-11-22T22:17:20.825Z",
+    "lastRunVersion": "2026.11.6",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local"
+  },
+  "telemetry": {
+    "enabled": true,
+    "consentedAt": "2026-11-01T23:48:51.084Z"
+  },
+  "plugins": {
+    "entries": {
+      "anthropic": {
+        "config": {
+          "sessionCatalog": {
+            "enabled": false
+          }
+        }
+      },
+      "codex": {
+        "config": {
+          "sessionCatalog": {
+            "enabled": true
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  "meta": {
+    "migrations": {
+      "modelPolicyAllowlist": true,
+      "utilityModelSeparation": true
+    },
+    "lastTouchedVersion": "2026.11.6"
+  },
+  "agents": {
+    "defaults": {
+      "authInheritance": {
+        "agentId": "main"
+      },
+      "systemAgent": {
+        "agentId": "pablo"
+      },
+      "workspace": "C:\\Users\\Angus\\.openclaw\\workspace",
+      "model": {
+        "primary": "bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+      }
+    },
+    "ownership": "explicit",
+    "entries": {
+      "pablo": {
+        "name": "pablo",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\pablo",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\pablo\\agent",
+        "identity": {
+          "name": "Chief of Staff",
+          "emoji": "🧭",
+          "theme": "calm, accountable coordination"
+        },
+        "subagents": {
+          "allowAgents": [
+            "researcher",
+            "writer",
+            "reviewer",
+            "coder",
+            "tester",
+            "designer",
+            "devops"
+          ],
+          "delegationMode": "prefer"
+        }
+      },
+      "researcher": {
+        "name": "researcher",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\researcher",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\researcher\\agent",
+        "identity": {
+          "name": "Researcher",
+          "emoji": "🔎",
+          "theme": "curious, evidence-led research"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      "writer": {
+        "name": "writer",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\writer",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\writer\\agent",
+        "identity": {
+          "name": "Writer",
+          "emoji": "✍️",
+          "theme": "clear, audience-aware writing"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      "reviewer": {
+        "name": "reviewer",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\reviewer",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\reviewer\\agent",
+        "identity": {
+          "name": "Reviewer",
+          "emoji": "🔍",
+          "theme": "careful, independent review"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      "coder": {
+        "name": "coder",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\coder",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\coder\\agent",
+        "identity": {
+          "name": "Coder",
+          "emoji": "💻",
+          "theme": "writes clean, production-ready mobile code"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      "tester": {
+        "name": "tester",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\tester",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\tester\\agent",
+        "identity": {
+          "name": "Tester",
+          "emoji": "🧪",
+          "theme": "writes tests and verifies app quality"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      "designer": {
+        "name": "designer",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\designer",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\designer\\agent",
+        "identity": {
+          "name": "Designer",
+          "emoji": "🎨",
+          "theme": "designs mobile interfaces and user experiences"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      "devops": {
+        "name": "devops",
+        "workspace": "C:\\Users\\Angus\\.openclaw\\workspace\\devops",
+        "agentDir": "C:\\Users\\Angus\\.openclaw\\agents\\devops\\agent",
+        "identity": {
+          "name": "DevOps",
+          "emoji": "🚀",
+          "theme": "builds, deploys, and releases mobile apps"
+        },
+        "subagents": {
+          "allowAgents": []
+        }
+      }
+    }
+  },
+  "talk": {
+    "agentId": "pablo"
+  },
+  "gateway": {
+    "mode": "local",
+    "port": 18789,
+    "bind": "loopback",
+    "auth": {
+      "mode": "token",
+      "token": "<MASKED>"
+    },
+    "tailscale": {
+      "mode": "off"
+    }
+  },
+  "tools": {
+    "profile": "full",
+    "exec": {
+      "mode": "full",
+      "host": "gateway"
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "bifrost-router": {
+        "baseUrl": "http://127.0.0.1/v1",
+        "api": "openai-responses",
+        "request": {
+          "auth": {
+            "mode": "header",
+            "headerName": "x-bf-vk",
+            "value": "${BIFROST_VK}"
+          }
+        },
+        "models": [
+          {
+            "id": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+            "name": "DeepSeek V4.1 Flash (Bifrost)"
+          },
+          {
+            "id": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "name": "Nemotron 3.5 Super VL 120B",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 16384
+          }
+        ],
+        "apiKey": "<MASKED>",
+        "authHeader": true,
+        "headers": {
+          "x-bf-vk": "<MASKED>"
+        }
+      },
+      "ollama": {
+        "baseUrl": "http://127.0.0.1:11434",
+        "api": "ollama",
+        "timeoutSeconds": 300,
+        "models": [
+          {
+            "id": "huihui_ai/qwen3.5-abliterated:9b",
+            "name": "Qwen3.5 Abliterated 9B",
+            "input": [
+              "text"
+            ]
+          },
+          {
+            "id": "kimi-k3:cloud",
+            "name": "Kimi K3 (Ollama Cloud)",
+            "input": [
+              "text",
+              "image"
+            ]
+          },
+          {
+            "id": "qwen3.5:9b-q4_K_M",
+            "name": "Qwen3.5 9B (Q4)",
+            "input": [
+              "text"
+            ]
+          },
+          {
+            "id": "qwen2.5-coder:14b",
+            "name": "Qwen2.5 Coder 14B",
+            "input": [
+              "text"
+            ]
+          },
+          {
+            "id": "qwen2.5:14b-instruct",
+            "name": "Qwen2.5 14B Instruct",
+            "input": [
+              "text"
+            ]
+          },
+          {
+            "id": "llama3:8b",
+            "name": "Llama3 8B",
+            "input": [
+              "text"
+            ]
+          },
+          {
+            "id": "llama3:latest",
+            "name": "Llama3 Latest",
+            "input": [
+              "text"
+            ]
+          }
+        ]
+      },
+      "air-llm": {
+        "baseUrl": "http://127.0.0.1:8001/v1",
+        "api": "openai-completions",
+        "apiKey": "<MASKED>",
+        "timeoutSeconds": 300,
+        "models": [
+          {
+            "id": "Qwen_Qwen2.5-14B-Instruct",
+            "name": "Qwen2.5 14B Instruct (AirLLM)",
+            "input": [
+              "text"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "skills": {
+    "entries": {
+      "1password": {
+        "enabled": false
+      },
+      "blogwatcher": {
+        "enabled": false
+      },
+      "blucli": {
+        "enabled": false
+      },
+      "camsnap": {
+        "enabled": false
+      },
+      "coding-agent": {
+        "enabled": false
+      },
+      "eightctl": {
+        "enabled": false
+      },
+      "gemini": {
+        "enabled": false
+      },
+      "gh-issues": {
+        "enabled": false
+      },
+      "gifgrep": {
+        "enabled": false
+      },
+      "github": {
+        "enabled": false
+      },
+      "gog": {
+        "enabled": false
+      },
+      "goplaces": {
+        "enabled": false
+      },
+      "himalaya": {
+        "enabled": false
+      },
+      "mcporter": {
+        "enabled": false
+      },
+      "nano-pdf": {
+        "enabled": false
+      },
+      "obsidian": {
+        "enabled": false
+      },
+      "openai-whisper": {
+        "enabled": false
+      },
+      "openai-whisper-api": {
+        "enabled": false
+      },
+      "openhue": {
+        "enabled": false
+      },
+      "oracle": {
+        "enabled": false
+      },
+      "ordercli": {
+        "enabled": false
+      },
+      "sag": {
+        "enabled": false
+      },
+      "sherpa-onnx-tts": {
+        "enabled": false
+      },
+      "songsee": {
+        "enabled": false
+      },
+      "sonoscli": {
+        "enabled": false
+      },
+      "spotify-player": {
+        "enabled": false
+      },
+      "summarize": {
+        "enabled": false
+      },
+      "trello": {
+        "enabled": false
+      },
+      "xurl": {
+        "enabled": false
+      }
+    }
+  }
+}
