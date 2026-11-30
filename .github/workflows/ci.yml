@@ -34,3 +34,15 @@ jobs:
       - name: Run documented ATLAS CI
         shell: bash
         run: python -B tools/atlas_ci.py --repo "$GITHUB_WORKSPACE" --output "$RUNNER_TEMP/atlas-ci-${{ github.run_id }}-${{ github.run_attempt }}" --actionlint "$RUNNER_TEMP/actionlint-bin/actionlint"
+
+      - name: Show ATLAS CI failure logs
+        if: failure()
+        shell: bash
+        run: |
+          for log in "$RUNNER_TEMP"/atlas-ci-*/0*-unit-tests.stderr.txt; do
+            if [ -f "$log" ]; then
+              echo "::group::$log"
+              cat "$log"
+              echo "::endgroup::"
+            fi
+          done
