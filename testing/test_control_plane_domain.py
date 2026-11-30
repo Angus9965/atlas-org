@@ -1,6 +1,7 @@
 from __future__ import annotations
 import concurrent.futures
 import json
+import os
 import sqlite3
 import sys
 import tempfile
@@ -9,11 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
-from atlas_control_plane import apply_schema, preview_legacy
+from atlas_control_plane import apply_schema, preview_legacy, sha256_file
 from control_plane_service import ControlPlaneService, connect
 
 SCHEMA = ROOT/'schema'/'atlas2-m1'/'001_control_plane.sql'
-LEGACY = Path(r'C:\ATLAS-Backups\2026-11-26\phase4\atlas-orchestration-state.json')
 
 
 class ControlPlaneDomainTests(unittest.TestCase):
@@ -23,6 +23,31 @@ class ControlPlaneDomainTests(unittest.TestCase):
         self.db_path = self.base/'control.db'
         apply_schema(self.db_path, SCHEMA)
         self.service = ControlPlaneService(self.db_path)
+        self.legacy_path = self.base/'legacy.json'
+        if os.environ.get('ATLAS_LEGACY_FIXTURE'):
+            self.legacy_path = Path(os.environ['ATLAS_LEGACY_FIXTURE'])
+        else:
+            evidence = ROOT/'docs'/'verification'/'atlas2-m1'/'M1A-REPORT.md'
+            digest = sha256_file(evidence)
+            orders = {}
+            for identifier, worker, role, dependencies, blocked in (
+                ('LEGACY-COMPLETE','coder','implementer',[],False),
+                ('LEGACY-BLOCKED','reviewer','reviewer',['LEGACY-COMPLETE'],True),
+            ):
+                orders[identifier] = {
+                    'id':identifier,'title':identifier,'problem':'isolated migration fixture',
+                    'targetClassification':'atlas-local','actionClass':'routine-local',
+                    'owner':'gateway-owner','worker':worker,'workspace':str(ROOT),'role':role,
+                    'ownedPaths':[f'docs/{identifier.lower()}'],'dependencies':dependencies,
+                    'acceptanceTests':['test-pass'],'requiredEvidence':['report'],
+                    'rollback':'retain','stopConditions':['stop'],'status':'completed',
+                    'registeredAt':'2026-01-01T00:00:00Z','startedAt':'2026-01-01T00:01:00Z',
+                    'completedAt':'2026-01-01T00:02:00Z','ownerApproved':False,
+                    'evidence':{'report':{'path':str(evidence),'sha256':digest,'bytes':evidence.stat().st_size}},
+                    'testResults':{'test-pass':True},
+                    'blockHistory':[{'reason':'resolved fixture blocker','recordedAt':'2026-01-01T00:01:30Z'}] if blocked else [],
+                }
+            self.legacy_path.write_text(json.dumps({'schemaVersion':1,'workOrders':orders}),encoding='utf-8')
 
     def tearDown(self):
         self.service.close()
@@ -38,12 +63,12 @@ class ControlPlaneDomainTests(unittest.TestCase):
         }
 
     def test_legacy_import_and_repeat_have_identical_counts(self):
-        first = self.service.import_legacy(LEGACY)
+        first = self.service.import_legacy(self.legacy_path)
         before = self.service.status()
-        second = self.service.import_legacy(LEGACY)
+        second = self.service.import_legacy(self.legacy_path)
         after = self.service.status()
         self.assertGreater(first['records'], 0)
-        self.assertEqual(first['records'], len(preview_legacy(LEGACY)['records']))
+        self.assertEqual(first['records'], len(preview_legacy(self.legacy_path)['records']))
         self.assertEqual(second['records'], 0)
         self.assertEqual(before['workOrders'], after['workOrders'])
         self.assertEqual(before['runs'], after['runs'])
@@ -228,7 +253,7 @@ class ControlPlaneDomainTests(unittest.TestCase):
         self.assertEqual(report['foreignKeyViolations'],[])
 
     def test_export_and_rollback_representation(self):
-        self.service.import_legacy(LEGACY)
+        self.service.import_legacy(self.legacy_path)
         before = self.service.status()
         exported = self.service.export()
         self.assertIn('work_orders',exported['tables'])
@@ -238,7 +263,7 @@ class ControlPlaneDomainTests(unittest.TestCase):
         apply_schema(second_path,SCHEMA)
         second = ControlPlaneService(second_path)
         try:
-            second.import_legacy(LEGACY)
+            second.import_legacy(self.legacy_path)
             self.assertEqual(second.status()['workOrders'],before['workOrders'])
             self.assertEqual(second.status()['runs'],before['runs'])
         finally:
