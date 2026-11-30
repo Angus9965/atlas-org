@@ -26,8 +26,8 @@ jobs:
         run: |
           curl -fsSLo "$RUNNER_TEMP/actionlint.tar.gz" "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
           curl -fsSLo "$RUNNER_TEMP/actionlint-checksums.txt" "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_checksums.txt"
-          expected=$(grep ' actionlint_1.7.12_linux_amd64.tar.gz$' "$RUNNER_TEMP/actionlint-checksums.txt")
-          echo "$expected  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          expected_hash=$(awk '$2 == "actionlint_1.7.12_linux_amd64.tar.gz" { print $1 }' "$RUNNER_TEMP/actionlint-checksums.txt")
+          echo "$expected_hash  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/actionlint-bin"
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/actionlint-bin" actionlint
 
