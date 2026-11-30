@@ -1,0 +1,26 @@
+{
+  "suite": "ATLAS2 M1 schema and domain parity",
+  "command": "python -B -m unittest testing.test_control_plane_schema testing.test_control_plane_domain -v",
+  "testsRun": 25,
+  "passed": 25,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "independentTesterVerdict": "PASS",
+  "coverage": [
+    "Valid and repeat legacy import with identical stored counts",
+    "Missing, malformed, and unsupported legacy input",
+    "Dependency cycle and incomplete dependency rejection",
+    "Policy ALLOW/DENY/OWNER_APPROVAL",
+    "Missing, empty, and modified evidence plus resume rejection",
+    "Acceptance tests and self-review rejection",
+    "Append-only history and failed attempts",
+    "Export and rollback representation",
+    "Existing ATLAS schema and CI compatibility"
+  ],
+  "import": {
+    "recordsImported": 14,
+    "repeatRecordsImported": 0,
+    "repeatExistingSkipped": 14
+  }
+}

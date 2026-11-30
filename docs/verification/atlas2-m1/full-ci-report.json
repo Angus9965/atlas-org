@@ -1,0 +1,152 @@
+{
+  "durationSeconds": 9.975313,
+  "hostedGitHubActionsExecuted": false,
+  "output": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m1\\m1c\\atlas-ci",
+  "passed": true,
+  "repo": "C:\\ATLAS\\org",
+  "schemaVersion": 1,
+  "startedAt": "2026-11-30T22:10:55.663673+00:00",
+  "steps": [
+    {
+      "command": [
+        "C:\\Users\\Angus\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "testing",
+        "-v"
+      ],
+      "durationSeconds": 7.440137,
+      "endedAt": "2026-11-30T22:11:03.104944+00:00",
+      "exitCode": 0,
+      "name": "unit-tests",
+      "passed": true,
+      "startedAt": "2026-11-30T22:10:55.664679+00:00",
+      "status": "passed",
+      "stderrBytes": 25893,
+      "stderrFile": "01-unit-tests.stderr.txt",
+      "stdoutBytes": 952,
+      "stdoutFile": "01-unit-tests.stdout.txt",
+      "timedOut": false
+    },
+    {
+      "command": [
+        "internal",
+        "ast.parse",
+        "tools/**/*.py",
+        "testing/**/*.py"
+      ],
+      "details": {
+        "bytecodeWritten": false,
+        "failureCount": 0,
+        "failures": [],
+        "fileCount": 31,
+        "passed": true
+      },
+      "durationSeconds": 0.182057,
+      "endedAt": "2026-11-30T22:11:03.287981+00:00",
+      "exitCode": 0,
+      "name": "ast-parse",
+      "passed": true,
+      "startedAt": "2026-11-30T22:11:03.105926+00:00",
+      "status": "passed",
+      "stderrBytes": 0,
+      "stderrFile": "02-ast-parse.stderr.txt",
+      "stdoutBytes": 39,
+      "stdoutFile": "02-ast-parse.stdout.txt",
+      "timedOut": false
+    },
+    {
+      "command": [
+        "C:\\Users\\Angus\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\ATLAS\\org\\tools\\validate_workflows.py",
+        "C:\\ATLAS\\org\\workflows\\github",
+        "--actionlint",
+        "C:\\ATLAS\\tools\\actionlint\\v1.7.12\\actionlint.exe",
+        "--output",
+        "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m1\\m1c\\atlas-ci\\workflow-validation"
+      ],
+      "details": {
+        "actionlint": "C:\\ATLAS\\tools\\actionlint\\v1.7.12\\actionlint.exe",
+        "actionlintAvailable": true,
+        "evidenceDirectory": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m1\\m1c\\atlas-ci\\workflow-validation",
+        "workflowRoot": "C:\\ATLAS\\org\\workflows\\github"
+      },
+      "durationSeconds": 0.584234,
+      "endedAt": "2026-11-30T22:11:03.873353+00:00",
+      "exitCode": 0,
+      "name": "workflow-validation",
+      "passed": true,
+      "startedAt": "2026-11-30T22:11:03.289114+00:00",
+      "status": "passed",
+      "stderrBytes": 0,
+      "stderrFile": "03-workflow-validation.stderr.txt",
+      "stdoutBytes": 451,
+      "stdoutFile": "03-workflow-validation.stdout.txt",
+      "timedOut": false
+    },
+    {
+      "command": [
+        "internal",
+        "scan_ciphertext.scan_file",
+        "C:\\ATLAS\\org"
+      ],
+      "details": {
+        "categories": {
+          "age_secret_identity": 0,
+          "api_token": 0,
+          "bearer_token": 0,
+          "credential_assignment": 0,
+          "private_key_pem": 0
+        },
+        "countOnly": true,
+        "errorCount": 0,
+        "errors": [],
+        "fileCount": 239,
+        "largeFilesSkipped": false,
+        "passed": true,
+        "totalBytes": 1595720,
+        "totalFindings": 0
+      },
+      "durationSeconds": 1.69222,
+      "endedAt": "2026-11-30T22:11:05.566390+00:00",
+      "exitCode": 0,
+      "name": "secret-scan",
+      "passed": true,
+      "startedAt": "2026-11-30T22:11:03.874158+00:00",
+      "status": "passed",
+      "stderrBytes": 0,
+      "stderrFile": "04-secret-scan.stderr.txt",
+      "stdoutBytes": 147,
+      "stdoutFile": "04-secret-scan.stdout.txt",
+      "timedOut": false
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "details": {
+        "gitRepository": true,
+        "readOnly": true
+      },
+      "durationSeconds": 0.071652,
+      "endedAt": "2026-11-30T22:11:05.638956+00:00",
+      "exitCode": 0,
+      "name": "git-diff-check",
+      "passed": true,
+      "startedAt": "2026-11-30T22:11:05.567305+00:00",
+      "status": "passed",
+      "stderrBytes": 0,
+      "stderrFile": "05-git-diff-check.stderr.txt",
+      "stdoutBytes": 0,
+      "stdoutFile": "05-git-diff-check.stdout.txt",
+      "timedOut": false
+    }
+  ],
+  "verifiedAt": "2026-11-30T22:11:05.639137+00:00"
+}

@@ -160,3 +160,11 @@ healthy external recovery media, and GitHub authentication remain blockers; no d
 5. Do not restore the removed Bifrost request-auth override or scrub shared auth
    profiles. Preserve working authentication and all protected recovery points.
 6. Phase 4 monitoring/marketing/customer acquisition is not started.
+
+## ATLAS 2.0 M1 durable control-plane core
+
+M1 adds a transactional SQLite control-plane core at `C:\ATLAS\state\atlas-control-plane.db`, outside the ATLAS Git repository and protected by an owner/SYSTEM/administrators-only ACL. Schema version 001 stores projects, objectives, work orders, dependencies/owned paths, team templates, runs, run events, artifacts, approvals, reviews, costs, lessons, audit events, and migration history. Domain services enforce existing approval, dependency, ownership, worker-limit, evidence, self-review, and append-only rules through bounded transactions.
+
+Until M1D acceptance, existing JSON and `atlas_orchestration.py` remain authoritative. After M1D acceptance, the M1 SQLite store is authoritative for new records; legacy JSON becomes preserved read-only history and legacy tools remain available for inspection and verified rollback. Source snapshots and schema checksums are recorded in `docs/verification/atlas2-m1/authority-cutover.json`.
+
+M1 implements only storage, domain services, migration, integrity/recovery, and administrative CLI operations. It does **not** implement autonomous worker execution, provider fallback, team activation, or an owner dashboard. Existing OpenClaw specialists and execution tools remain unchanged.

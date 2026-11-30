@@ -59,3 +59,7 @@ Rule: nothing is marked verified without evidence. Updated 2026-11-26.
 | Phase 3 acceptance criteria | ✅ complete locally | extension, GitHub/local CI, worktrees, selective ECC/Memory Vault, shared learning, specialists, onboarding, model controls; `2026-11-26-phase3-completion.md` |
 | Phase 3.5–4.5 acceptance criteria | ✅ complete locally | security/backup/scheduling, research/product/design workflows, orchestration, synthetic onboarding/delivery, full CI, independent reviews, service health, and verified learning; `2026-11-27-phase4.5-completion.md` |
 | Phase 5 acceptance criteria | ⚠️ PARTIAL | operations/onboarding/autonomous development/reporting PASS; two file-symlink tests BLOCKED by WinError 1314; healthy external recovery media and GitHub authentication BLOCKED; `PHASE-5-COMPLETION-REPORT.md` |
+
+| ATLAS 2.0 M0 Git baselines and CI | ✅ verified | reviewed commits, private remotes, hosted CI, and fresh remote-clone verification; `ATLAS2-M0-COMPLETION-REPORT.md` |
+| ATLAS 2.0 M1 durable control-plane core | ✅ local and hosted verified | versioned SQLite schema, transactional domain services, read-only legacy migration, append-only history, evidence rehash, concurrency/recovery tests, protected operational state, and administrative CLI; `docs/verification/atlas2-m1/` |
+| M1 worker dispatch / provider fallback / owner dashboard | ❌ not implemented | intentionally deferred beyond M1; no execution capability is claimed |

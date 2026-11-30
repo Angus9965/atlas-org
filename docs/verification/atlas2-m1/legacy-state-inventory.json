@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-11-30T20:37:39Z",
+  "mode": "read-only-inventory",
+  "currentSource": {
+    "path": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-orchestration-state.json",
+    "bytes": 39159,
+    "sha256": "C48C2D403B0173AB05551BECB66D1314A0E35FEEBD076064F9BF60320139F96F",
+    "workOrderCount": 13,
+    "statusCounts": {"completed": 12, "in_progress": 1},
+    "note": "The live source added ATLAS2-M1A after the preflight snapshot; this is expected controller activity, not historical corruption."
+  },
+  "preflightSnapshot": {
+    "path": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m1\\legacy\\atlas-orchestration-state.json",
+    "bytes": 36643,
+    "sha256": "3A847F0520DC5F61E89CA3F46650B7E30A023F61C64C891E0B1650AE7646AB4E",
+    "workOrderCount": 12,
+    "statusCounts": {"completed": 12}
+  },
+  "deliveryState": {
+    "path": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-delivery-state.json",
+    "exists": false,
+    "disposition": "No replacement or fabricated delivery history was initialized."
+  },
+  "legacyTools": [
+    {
+      "path": "C:\\ATLAS\\org\\tools\\atlas_orchestration.py",
+      "bytes": 25599,
+      "sha256": "65A88C8B7E6A9EB916D702A7A07CC0798545E00CB4C1F9035E65AD29DB3094E4",
+      "contract": "Work-order validation, policy classes, dependency/cycle checks, ownership and worker limits, evidence hashes, approval gates, block history, and atomic JSON persistence."
+    },
+    {
+      "path": "C:\\ATLAS\\org\\tools\\atlas_delivery.py",
+      "bytes": 20961,
+      "sha256": "87419EE0D151CC1CA7763F0E0DEB0F7A54FD00AF0E876D4970E5A82EB1556157",
+      "contract": "Ten-stage delivery state, strict phase invariants, evidence/test gates, backup recovery, and append-only failures."
+    }
+  ],
+  "testsAndCallers": [
+    "testing/test_atlas_orchestration.py — legacy policy and persistence regression coverage",
+    "testing/test_atlas_delivery.py — delivery-stage and recovery coverage",
+    "testing/test_atlas_ci.py — five-step CI and count-only security gates",
+    "tools/atlas_ci.py — unit tests, AST, workflow/actionlint, secret scan, and read-only Git checks",
+    "workflows/github/ci.yml — hosted ATLAS CI caller",
+    "Pablo administrative CLI calls through tools/atlas_orchestration.py"
+  ],
+  "m0Evidence": {
+    "path": "C:\\ATLAS\\org\\docs\\verification\\ATLAS2-M0-COMPLETION-REPORT.md",
+    "reviewerStatus": "PASS",
+    "privateRemote": "https://github.com/Angus9965/atlas-org",
+    "note": "M0 evidence is read and preserved; it is not converted into M1 implementation proof."
+  },
+  "supersededEvidenceWarning": {
+    "workOrderId": "ATLAS2-M0E",
+    "artifact": "m0eReport",
+    "reason": "The report was legitimately superseded by ATLAS2-M0E-REMOTE after M0D completed. The earlier hash remains preserved externally; current rehash detects the expected byte difference rather than hiding it."
+  },
+  "preview": {
+    "path": "C:\\ATLAS\\org\\docs\\verification\\atlas2-m1\\migration-preview.json",
+    "previewFingerprint": "61534F5E7F0CA4437E8653AF38921A9B59188824FC9CEC0B8D0BF0370441BB36",
+    "errors": 0,
+    "warnings": 1,
+    "sourceUnmodified": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "suite": "ATLAS2 M1 interruption, corruption, and recovery",
+  "testsRun": 25,
+  "passed": 25,
+  "failed": 0,
+  "errors": 0,
+  "coverage": [
+    "Transaction failure rolls back all order and audit writes",
+    "Service restart recovers exact work-order and run state",
+    "Corrupt primary is detected and its connection is closed safely",
+    "PRAGMA integrity_check = ok and zero foreign-key violations",
+    "Completed artifact modification blocks resume",
+    "Documented M0 evidence supersession does not block resume",
+    "Heartbeat, resume metadata, and runtime identity survive restart",
+    "WAL journal mode and busy_timeout = 5000",
+    "Export and second-database rollback comparison"
+  ],
+  "liveStateDamagedForTesting": false,
+  "independentTesterVerdict": "PASS"
+}

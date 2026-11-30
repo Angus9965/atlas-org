@@ -131,3 +131,13 @@ Only after a separate owner authorization and isolated PASS:
 Get-ScheduledTask -TaskName "ATLAS Daily Encrypted Local Backup"
 Get-ScheduledTaskInfo -TaskName "ATLAS Daily Encrypted Local Backup"
 ```
+
+## 8. M1 control-plane recovery
+
+The operational SQLite store is `C:\ATLAS\state\atlas-control-plane.db`. It is not a Git artifact and must remain under its owner/SYSTEM/administrators ACL. Preserve the DB, WAL/SHM companions when present, and the exact legacy source snapshot/hash before any recovery operation. Use a consistent SQLite backup rather than copying a live database casually.
+
+1. Run `integrity` and `export` through `tools/atlas_control_plane.py`; require `integrity_check = ok`, zero `foreign_key_check` violations, and evidence rehash results.
+2. If the primary is corrupt, stop. Do not initialize replacement history. Recover into a new isolated path from the protected backup, then rerun schema, FK, integrity, import-count, and resume-evidence checks.
+3. Compare normalized export counts and migration provenance with the legacy snapshot. Preserve all failed attempts, block history, and original timestamps.
+4. Legacy JSON remains read-only input. `atlas_orchestration.py` and `atlas_delivery.py` remain available for inspection/rollback and must not be overwritten during recovery.
+5. Restore operational authority only through the documented M1D acceptance path. M1 does not dispatch workers or provide a dashboard, so no execution recovery is claimed.

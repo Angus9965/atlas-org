@@ -1,0 +1,11 @@
+{
+  "source": {
+    "path": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-orchestration-state.json",
+    "bytes": 51115,
+    "sha256": "E364FA2F02800A5A2ACB7859A0F9D164F64518E27DC89A9221FAE5A8445DE97B"
+  },
+  "records": 16,
+  "skippedExisting": 0,
+  "status": "completed",
+  "database": "C:\\ATLAS\\state\\atlas-control-plane.db"
+}

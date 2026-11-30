@@ -363,3 +363,20 @@ Get-Content "C:\ATLAS-Backups\2026-11-26\phase4\scheduled-task-test.json"
 
 See `docs/verification/2026-11-26-phase3.5-security-backup.md` for the complete
 local acceptance and blocked external/GitHub state.
+
+## 9. M1 control-plane operations
+
+Operational state is `C:\ATLAS\state\atlas-control-plane.db`, outside Git. The directory ACL is restricted to the current owner, SYSTEM, and Administrators. Do not copy it into `C:\ATLAS\org`, public/shared locations, logs, issues, or reports. Schema version 001 and source hashes are recorded in `docs/verification/atlas2-m1/authority-cutover.json`.
+
+Administrative commands:
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_control_plane.py status --db C:\ATLAS\state\atlas-control-plane.db
+python -B C:\ATLAS\org\tools\atlas_control_plane.py inspect --db C:\ATLAS\state\atlas-control-plane.db --id ATLAS2-M1D
+python -B C:\ATLAS\org\tools\atlas_control_plane.py integrity --db C:\ATLAS\state\atlas-control-plane.db --output <new-protected-report.json>
+python -B C:\ATLAS\org\tools\atlas_control_plane.py export --db C:\ATLAS\state\atlas-control-plane.db --output <new-protected-export.json>
+```
+
+Before any state operation, preserve the current source snapshot and legacy JSON. Migration is read-only for legacy input and idempotent on repeat import. Resume rehashes artifacts; missing or changed evidence blocks resume until reviewed. A documented supersession is preserved separately rather than treated as corruption.
+
+After M1D acceptance, use the M1 service for new records. Keep `atlas_orchestration.py`, `atlas_delivery.py`, and legacy JSON for inspection and verified rollback; do not silently retire them. M1 has no dispatch, dashboard, provider fallback, or team activation capability.

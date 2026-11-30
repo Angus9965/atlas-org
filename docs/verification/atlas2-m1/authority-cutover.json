@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "schemaMigrationVersion": "001",
+  "schemaChecksum": "F139C0DC63DF4970788CA75AFAB25EA374EBBAD5BC33A77F87CFABDE241E949B",
+  "database": "C:\\ATLAS\\state\\atlas-control-plane.db",
+  "sourceSnapshot": {
+    "path": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-orchestration-state.json",
+    "bytes": 51115,
+    "sha256": "E364FA2F02800A5A2ACB7859A0F9D164F64518E27DC89A9221FAE5A8445DE97B"
+  },
+  "importedRecords": 16,
+  "integrityCheck": "ok",
+  "foreignKeyViolations": 0,
+  "resumeAllowed": true,
+  "protectedState": {
+    "outsideGit": true,
+    "acl": "Restricted to current owner, SYSTEM, and Administrators",
+    "credentialsInSchema": false
+  },
+  "authority": {
+    "beforeM1DAcceptance": "Legacy JSON and existing atlas_orchestration.py workflows remain authoritative.",
+    "afterM1DAcceptance": "C:\\ATLAS\\state\\atlas-control-plane.db is authoritative for new records; legacy JSON becomes preserved read-only history and legacy tools remain available for inspection/rollback.",
+    "dispatchExecutionImplemented": false,
+    "ownerDashboardImplemented": false,
+    "workerExecutionAuthorized": false
+  },
+  "sourceJsonModifiedByMigration": false
+}

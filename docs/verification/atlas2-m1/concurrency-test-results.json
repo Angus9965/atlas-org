@@ -1,0 +1,24 @@
+{
+  "suite": "ATLAS2 M1 concurrency and invariant tests",
+  "testsRun": 25,
+  "passed": 25,
+  "failed": 0,
+  "errors": 0,
+  "concurrentStartAttempts": {
+    "workers": 2,
+    "successfulRuns": 1,
+    "rejectedRuns": 1,
+    "storedRuns": 1
+  },
+  "coverage": [
+    "Duplicate active run rejection",
+    "Concurrent duplicate start serialization",
+    "Overlapping owned-path rejection",
+    "At most two implementers",
+    "At most one tester/reviewer combined",
+    "Partial unique active run index",
+    "Dependency cycle and incomplete dependency blocking",
+    "Transaction rollback leaves no order or audit record"
+  ],
+  "isolation": "All checks used temporary databases; no live operational state was modified."
+}

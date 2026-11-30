@@ -1,0 +1,786 @@
+{
+  "previewVersion": 1,
+  "generatedAt": "2026-11-30T20:37:39.373583+00:00",
+  "mode": "non-writing-preview",
+  "source": {
+    "path": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-orchestration-state.json",
+    "bytes": 39159,
+    "sha256": "C48C2D403B0173AB05551BECB66D1314A0E35FEEBD076064F9BF60320139F96F"
+  },
+  "statusMappings": {
+    "registered": "ready",
+    "in_progress": "running",
+    "blocked": "blocked",
+    "completed": "completed"
+  },
+  "counts": {
+    "workOrders": 13,
+    "legacyStatuses": {
+      "completed": 12,
+      "in_progress": 1
+    },
+    "canonicalStatuses": {
+      "completed": 12,
+      "running": 1
+    },
+    "roles": {
+      "reviewer": 4,
+      "implementer": 9
+    },
+    "dependencies": 15,
+    "evidenceArtifacts": 12,
+    "warnings": 1,
+    "errors": 0
+  },
+  "records": [
+    {
+      "id": "P6R-AUDIT",
+      "title": "Verify live Phase 6 orchestration and preservation",
+      "problem": "The failed OpenCode-led execution requires a current, evidence-backed Pablo control-plane and preservation audit.",
+      "targetClassification": "atlas-local",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "pablo",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "reviewer",
+      "ownedPaths": [
+        "docs/verification/phase6-recovery/live-orchestration-observations.json",
+        "docs/verification/phase6-recovery/audit-evidence.json",
+        "docs/verification/phase6-recovery/audit-tests.json"
+      ],
+      "dependencies": [],
+      "acceptanceTests": [
+        "OpenClaw session status and the exact configured specialist registry are recorded.",
+        "All eight canonical and live AGENTS.md pairs are confirmed hash-identical.",
+        "Codex endpoint health, Hermes status, Bifrost containers, preserved copies, and assessment JSON syntax are checked.",
+        "The observation artifact is nonempty and distinguishes current checks from historical claims.",
+        "No Clearcoat source, dependency, database, service, Git, deployment, payment, or backup mutation occurs."
+      ],
+      "requiredEvidence": [
+        "liveObservations"
+      ],
+      "rollback": "Supersede only the new observation artifact while preserving the earlier version; do not alter application or historical evidence.",
+      "stopConditions": [
+        "Any credential, production, deployment, payment, migration, installation, or application-code action appears necessary.",
+        "A preserved artifact or state file would be overwritten or removed.",
+        "The assignment expands beyond read-only orchestration and assessment recovery."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-29T23:22:08.361431+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-29T23:23:55.963924+00:00",
+      "ownerApproved": false,
+      "evidence": {
+        "liveObservations": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\live-orchestration-observations.json",
+          "sha256": "07927146D68D337C7FA1134C3F9D5679B8FA0809C6E61B090D60B075433E6C23",
+          "bytes": 5183
+        }
+      },
+      "testResults": {
+        "OpenClaw session status and the exact configured specialist registry are recorded.": true,
+        "All eight canonical and live AGENTS.md pairs are confirmed hash-identical.": true,
+        "Codex endpoint health, Hermes status, Bifrost containers, preserved copies, and assessment JSON syntax are checked.": true,
+        "The observation artifact is nonempty and distinguishes current checks from historical claims.": true,
+        "No Clearcoat source, dependency, database, service, Git, deployment, payment, or backup mutation occurs.": true
+      },
+      "completedAt": "2026-11-29T23:23:56.207464+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "002670FAD13B2C79F5106C9967D92216EB12EE30151E0FA519C018DB7C1EBA40"
+    },
+    {
+      "id": "P6R-ARCH",
+      "title": "Recover and validate the existing architecture assessment",
+      "problem": "The architecture worker failed, but a controller-authored assessment and feature inventory exist and require bounded technical validation rather than a blind rerun.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "coder",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "implementer",
+      "ownedPaths": [
+        "docs/verification/phase6-recovery/architecture-validation.md"
+      ],
+      "dependencies": [
+        "P6R-AUDIT"
+      ],
+      "acceptanceTests": [
+        "The existing architecture assessment and feature inventory are checked against the immutable pre-change baseline without repeating the full assessment.",
+        "Unsupported or stale findings and later development changes are explicitly separated.",
+        "The recovery artifact is nonempty, cites exact source paths, and records static-only limitations.",
+        "No application source, dependency, database, service, or Git mutation occurs."
+      ],
+      "requiredEvidence": [
+        "architectureValidation"
+      ],
+      "rollback": "Preserve the original assessment and supersede only the new validation artifact with a retained prior version.",
+      "stopConditions": [
+        "A source correction, runtime command, dependency installation, migration, credential, deployment, payment, or Git mutation is requested or required.",
+        "The assigned Bifrost Nemotron route fails or falls back.",
+        "The existing artifact cannot be validated without broad new assessment scope."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-29T23:22:08.361506+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-29T23:24:41.008960+00:00",
+      "ownerApproved": true,
+      "evidence": {
+        "architectureValidation": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\architecture-validation.md",
+          "sha256": "C72A6D8FD2CB382A0BEA43A133C08D0E0BF5FA06D9A0D1CC01A8FECFDA83A21D",
+          "bytes": 4439
+        }
+      },
+      "testResults": {
+        "The existing architecture assessment and feature inventory are checked against the immutable pre-change baseline without repeating the full assessment.": true,
+        "Unsupported or stale findings and later development changes are explicitly separated.": true,
+        "The recovery artifact is nonempty, cites exact source paths, and records static-only limitations.": true,
+        "No application source, dependency, database, service, or Git mutation occurs.": true
+      },
+      "completedAt": "2026-11-30T00:34:59.576293+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "435507457928DDEA5F247E2A2E2619689C246AC6B0C4111D5D5F4E9AD4D2FB11"
+    },
+    {
+      "id": "P6R-MARKET",
+      "title": "Recover and validate market-research evidence",
+      "problem": "The market worker failed, but controller-authored market and source artifacts exist and require source validation with explicit evidence gaps.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "researcher",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "implementer",
+      "ownedPaths": [
+        "research/phase6-clearcoat-market-recovery.md"
+      ],
+      "dependencies": [
+        "P6R-AUDIT"
+      ],
+      "acceptanceTests": [
+        "The existing market report and source JSON are read before any retrieval and only source gaps are rechecked.",
+        "Each material source claim is supported by an official URL or explicitly marked unverified, with access dates.",
+        "Facts, inferences, and unknowns remain separate and no customer, market-size, pricing, or demand claims are invented.",
+        "The recovery artifact is nonempty and preserves the original files and all application boundaries."
+      ],
+      "requiredEvidence": [
+        "marketRecovery"
+      ],
+      "rollback": "Preserve original research and supersede only the new recovery brief with a retained prior version.",
+      "stopConditions": [
+        "Customer contact, publication, spending, credentials, application changes, or broad new market scope appears necessary.",
+        "The assigned Bifrost Nemotron route fails or falls back.",
+        "Primary sources cannot be checked within the bounded retrieval scope."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-29T23:22:08.361564+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-29T23:24:41.242794+00:00",
+      "ownerApproved": true,
+      "evidence": {
+        "marketRecovery": {
+          "path": "C:\\ATLAS\\org\\research\\phase6-clearcoat-market-recovery.md",
+          "sha256": "1E85AE386BAA38BA5D66A296596C7D158CAD091B03DDBC4B54521E2BFA5B55BB",
+          "bytes": 4787
+        }
+      },
+      "testResults": {
+        "The existing market report and source JSON are read before any retrieval and only source gaps are rechecked.": true,
+        "Each material source claim is supported by an official URL or explicitly marked unverified, with access dates.": true,
+        "Facts, inferences, and unknowns remain separate and no customer, market-size, pricing, or demand claims are invented.": true,
+        "The recovery artifact is nonempty and preserves the original files and all application boundaries.": true
+      },
+      "completedAt": "2026-11-30T00:34:59.815931+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "E5B8CCC8B3B50C5DBC30E7C072237DF0ACFB97C7E642CA4D946605301DC79757"
+    },
+    {
+      "id": "P6R-PRODUCT",
+      "title": "Validate completion-first product implications",
+      "problem": "Recovered technical and market evidence must be mapped to the existing roadmap by the product-documentation role without creating new direction or scope.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "writer",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "implementer",
+      "ownedPaths": [
+        "docs/verification/phase6-recovery/product-roadmap-validation.md"
+      ],
+      "dependencies": [
+        "P6R-MARKET",
+        "P6R-ARCH"
+      ],
+      "acceptanceTests": [
+        "The existing completion roadmap is checked against recovered market and architecture findings.",
+        "No major product direction, customer fact, market size, paid service, or new application scope is invented or approved.",
+        "Mockup-first approval and the current prohibition on further application development remain explicit.",
+        "The product-validation artifact is nonempty and identifies remaining owner decisions."
+      ],
+      "requiredEvidence": [
+        "productValidation"
+      ],
+      "rollback": "Preserve the existing roadmap and supersede only the new validation note with a retained prior version.",
+      "stopConditions": [
+        "A major product-direction decision, customer claim, paid service, publication, or implementation action is required.",
+        "Recovered evidence is insufficient for even a limited roadmap consistency verdict.",
+        "The assigned Bifrost Nemotron route fails or falls back."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-29T23:22:08.361624+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T00:35:59.638472+00:00",
+      "ownerApproved": true,
+      "evidence": {
+        "productValidation": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\product-roadmap-validation.md",
+          "sha256": "9DB9FD7FE4E39F8C2BB5996D94BC6B33C3DD4F623F3530838AC6B1DB7946803C",
+          "bytes": 2695
+        }
+      },
+      "testResults": {
+        "The existing completion roadmap is checked against recovered market and architecture findings.": true,
+        "No major product direction, customer fact, market size, paid service, or new application scope is invented or approved.": true,
+        "Mockup-first approval and the current prohibition on further application development remain explicit.": true,
+        "The product-validation artifact is nonempty and identifies remaining owner decisions.": true
+      },
+      "completedAt": "2026-11-30T00:49:10.931983+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "FE616163F515C492B28DFB9F8AC9AC53C65EF49ECC33ED70F41675487903AAD7"
+    },
+    {
+      "id": "P6R-REVIEW",
+      "title": "Independently review recovered assessments",
+      "problem": "Architecture, market, and product recovery artifacts require independent evidence review before Pablo reports them as recovered.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "reviewer",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "reviewer",
+      "ownedPaths": [
+        "docs/verification/phase6-recovery/independent-assessment-review.md"
+      ],
+      "dependencies": [
+        "P6R-ARCH",
+        "P6R-MARKET",
+        "P6R-PRODUCT"
+      ],
+      "acceptanceTests": [
+        "The reviewer independently checks recovered artifacts against their source evidence and the bounded acceptance criteria.",
+        "The review returns an explicit PASS or CHANGES_REQUESTED verdict with actionable findings and residual uncertainty.",
+        "Reviewed files and application sources remain unchanged and no unrun check is claimed as passed.",
+        "The review artifact is nonempty and records the exact reviewed paths."
+      ],
+      "requiredEvidence": [
+        "independentReview"
+      ],
+      "rollback": "Preserve all reviewed artifacts and supersede only the new review with a retained prior version if scope correction is required.",
+      "stopConditions": [
+        "A correction would require the reviewer to edit implementation or assessment artifacts.",
+        "Credentials, runtime application commands, migrations, deployment, payment, publication, or Git mutation appear necessary.",
+        "The assigned Bifrost Nemotron route fails or falls back."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-29T23:22:08.361686+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T00:49:11.145497+00:00",
+      "ownerApproved": true,
+      "evidence": {
+        "independentReview": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\independent-assessment-review.md",
+          "sha256": "23BEEFCA2FB89B440B5C0E5E8C6CF59F81566714BA625A87EE7776AD9A08A213",
+          "bytes": 2034
+        }
+      },
+      "testResults": {
+        "The reviewer independently checks recovered artifacts against their source evidence and the bounded acceptance criteria.": true,
+        "The review returns an explicit PASS or CHANGES_REQUESTED verdict with actionable findings and residual uncertainty.": true,
+        "Reviewed files and application sources remain unchanged and no unrun check is claimed as passed.": true,
+        "The review artifact is nonempty and records the exact reviewed paths.": true
+      },
+      "completedAt": "2026-11-30T00:59:47.709653+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "57A0A61C9220C3C29C3A94BFAC77EABC59DA4C927F55DA01827E60BD43AF35BB"
+    },
+    {
+      "id": "P6R-REPORT",
+      "title": "Publish the local Phase 6 orchestration recovery report",
+      "problem": "The owner requires one authoritative local report covering live architecture, delegation, availability, integrations, persistent state, recovered findings, remaining work, and model reliability.",
+      "targetClassification": "atlas-local",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "pablo",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "implementer",
+      "ownedPaths": [
+        "docs/verification/PHASE-6-ORCHESTRATION-RECOVERY.md"
+      ],
+      "dependencies": [
+        "P6R-AUDIT",
+        "P6R-REVIEW"
+      ],
+      "acceptanceTests": [
+        "The report contains every owner-requested section and exact evidence paths.",
+        "Verified functionality is distinguished from configured but unused or historically verified functionality.",
+        "Recovered findings, remaining assessment limits, work-order counts, and model reliability problems are accurate.",
+        "The report is nonempty and no further application development or prohibited operation occurs."
+      ],
+      "requiredEvidence": [
+        "recoveryReport"
+      ],
+      "rollback": "Supersede only the new report while retaining the prior version and all referenced evidence.",
+      "stopConditions": [
+        "Recovered work lacks required evidence or independent review.",
+        "A report claim would require unperformed runtime, device, production, credential, or deployment proof.",
+        "Any application development or external action is requested before this audit is complete."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-29T23:22:08.361748+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T00:59:47.927278+00:00",
+      "ownerApproved": false,
+      "evidence": {
+        "recoveryReport": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\PHASE-6-ORCHESTRATION-RECOVERY.md",
+          "sha256": "6729818A92088EF94630BE7EB7050740F3EBDBEA194AC98CC1E5D418C4016B78",
+          "bytes": 14891
+        }
+      },
+      "testResults": {
+        "The report contains every owner-requested section and exact evidence paths.": true,
+        "Verified functionality is distinguished from configured but unused or historically verified functionality.": true,
+        "Recovered findings, remaining assessment limits, work-order counts, and model reliability problems are accurate.": true,
+        "The report is nonempty and no further application development or prohibited operation occurs.": true
+      },
+      "completedAt": "2026-11-30T02:28:03.571686+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "1C63C757E2C01A552000F54B66C1883E7AD3FC96CE620D68B2EADEA716D0EF5B"
+    },
+    {
+      "id": "ATLAS2-M0A",
+      "title": "Preserve and classify ATLAS and Clearcoat repository state",
+      "problem": "ATLAS 2.0 Milestone 0 requires complete pre-modification repository evidence, external patch/manifests, safe file classification, and preservation-reference checks before any repository mutation.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "devops",
+      "workspace": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900",
+      "role": "implementer",
+      "ownedPaths": [
+        "m0a"
+      ],
+      "dependencies": [],
+      "acceptanceTests": [
+        "Branch, HEAD, remotes, worktrees, staged, unstaged, deleted, untracked, and ignored state are recorded for both authorized repositories before repository modification.",
+        "Binary-capable staged and unstaged patches plus untracked and ignored manifests are preserved outside both repositories.",
+        "Every discovered file is classified as source, documentation, tests, workflows, curated evidence, generated output, dependencies, local configuration, sensitive material, or ambiguous without printing secrets.",
+        "Ambiguous files are reported as blockers rather than guessed.",
+        "Both preservation references are checked and remain unmodified by Milestone 0A.",
+        "No repository, Git, application, production, deployment, payment, SMS, or remote mutation occurs."
+      ],
+      "requiredEvidence": [
+        "m0aReport"
+      ],
+      "rollback": "No repository mutation is permitted in M0A; retain the external evidence directory and all original repository state.",
+      "stopConditions": [
+        "Secret exposure is possible or a secret value would be printed.",
+        "Existing work could be overwritten or discarded.",
+        "A file cannot be classified safely.",
+        "A destructive Git operation or production access appears necessary.",
+        "Runtime state cannot be reconciled safely."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-30T02:38:26.543052+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T02:38:26.757500+00:00",
+      "ownerApproved": true,
+      "evidence": {
+        "m0aReport": {
+          "path": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900\\m0a-verified\\M0A-REPORT.md",
+          "sha256": "58B1E85CC859B370A13F831C09351D569B872107D033A5373323187CD38880A7",
+          "bytes": 4269
+        }
+      },
+      "testResults": {
+        "Branch, HEAD, remotes, worktrees, staged, unstaged, deleted, untracked, and ignored state are recorded for both authorized repositories before repository modification.": true,
+        "Binary-capable staged and unstaged patches plus untracked and ignored manifests are preserved outside both repositories.": true,
+        "Every discovered file is classified as source, documentation, tests, workflows, curated evidence, generated output, dependencies, local configuration, sensitive material, or ambiguous without printing secrets.": true,
+        "Ambiguous files are reported as blockers rather than guessed.": true,
+        "Both preservation references are checked and remain unmodified by Milestone 0A.": true,
+        "No repository, Git, application, production, deployment, payment, SMS, or remote mutation occurs.": true
+      },
+      "completedAt": "2026-11-30T04:25:53.435563+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "DB752F8AD0683734C6502A03B3B55F2508A3648957581C7D32AF88E9C12CB70E"
+    },
+    {
+      "id": "ATLAS2-M0B",
+      "title": "Create reviewed local Git baselines for ATLAS and Clearcoat",
+      "problem": "M0A preserved and classified both repositories. M0B must minimally correct ignore rules, scan candidates, explicitly stage reviewed paths, independently inspect the index, and create one owner-authorized baseline commit per repository without destructive operations.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "devops",
+      "workspace": "C:\\ATLAS",
+      "role": "implementer",
+      "ownedPaths": [
+        "org/.gitignore",
+        "apps/clearcoat-phase6-20261128-120603/.gitignore"
+      ],
+      "dependencies": [
+        "ATLAS2-M0A"
+      ],
+      "acceptanceTests": [
+        "Ignore rules exclude credentials, env files, dependencies, Expo and browser profiles, generated exports, caches, operational databases, and credential-bearing backups while retaining authoritative files.",
+        "A count-only secret scan of every explicit baseline candidate completes with zero scan errors and every finding dispositioned by an exact match-hash review, preserving the original findings.",
+        "Only explicit reviewed paths are staged and the complete index is inspected before committing.",
+        "Independent Reviewer accepts both staged baselines before either commit.",
+        "Exactly one new baseline commit is created per repository without amending or rewriting the ATLAS Phase 1 commit.",
+        "No reset, clean, force push, destructive stash, history rewrite, remote, deployment, production, payment, SMS, or application behavior mutation occurs.",
+        "Commit IDs and all remaining uncommitted or ignored state are recorded."
+      ],
+      "requiredEvidence": [
+        "m0bReport"
+      ],
+      "rollback": "Retain the new commits and all working-tree state; do not reset or rewrite history. Any correction requires a new reviewed commit and owner authorization.",
+      "stopConditions": [
+        "A possible secret or scan error is found.",
+        "A forbidden or ambiguous path enters the candidate set or index.",
+        "A destructive Git operation appears necessary.",
+        "Reviewer does not accept the staged baselines.",
+        "Git author identity is uncertain or repository state cannot be reconciled safely."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-30T04:37:40.609670+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T04:37:40.816501+00:00",
+      "ownerApproved": true,
+      "acceptanceClarification": {
+        "reason": "The original Clearcoat scan found three false positives. Acceptance requires transparent exact-hash disposition, not concealment as zero original findings.",
+        "evidence": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900\\m0b\\secret-scan-waivers.json"
+      },
+      "evidence": {
+        "m0bReport": {
+          "path": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900\\m0b\\M0B-REPORT.md",
+          "sha256": "83162D34A92B6EB3F70BB4591BF48C1E881FD020330759DD99FDDBD8DD22614A",
+          "bytes": 2693
+        }
+      },
+      "testResults": {
+        "Ignore rules exclude credentials, env files, dependencies, Expo and browser profiles, generated exports, caches, operational databases, and credential-bearing backups while retaining authoritative files.": true,
+        "A count-only secret scan of every explicit baseline candidate completes with zero scan errors and every finding dispositioned by an exact match-hash review, preserving the original findings.": true,
+        "Only explicit reviewed paths are staged and the complete index is inspected before committing.": true,
+        "Independent Reviewer accepts both staged baselines before either commit.": true,
+        "Exactly one new baseline commit is created per repository without amending or rewriting the ATLAS Phase 1 commit.": true,
+        "No reset, clean, force push, destructive stash, history rewrite, remote, deployment, production, payment, SMS, or application behavior mutation occurs.": true,
+        "Commit IDs and all remaining uncommitted or ignored state are recorded.": true
+      },
+      "completedAt": "2026-11-30T05:30:25.383059+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "BC6FCDEE5DD5F3391681F0108164B3985CA4E1209A9998B6687863D0DE957C18"
+    },
+    {
+      "id": "ATLAS2-M0C",
+      "title": "Verify local and fresh-clone reproducibility",
+      "problem": "The reviewed M0B baselines require documented local checks and isolated fresh-clone verification without production access or native/live-service claims.",
+      "targetClassification": "real-application",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "devops",
+      "workspace": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900",
+      "role": "implementer",
+      "ownedPaths": [
+        "m0c"
+      ],
+      "dependencies": [
+        "ATLAS2-M0B"
+      ],
+      "acceptanceTests": [
+        "Documented ATLAS local CI records unit tests, passes, failures, skips, AST, actionlint, security, and Git results with the known Windows symlink limitation preserved.",
+        "Clearcoat npm test, lint, TypeScript, web export, and available Edge Function checks run against existing lockfile procedures without production access.",
+        "Each committed baseline is cloned into a fresh isolated location and verified to contain required source, tests, documentation, and workflows without excluded sensitive or generated material.",
+        "Feasible checks are rerun from the fresh copies with actual outcomes recorded.",
+        "No native-device, live-payment, live-SMS, migration, deployment, production, payment, SMS, or remote mutation is claimed or performed."
+      ],
+      "requiredEvidence": [
+        "m0cReport"
+      ],
+      "rollback": "Delete nothing from either source repository; retain all original and fresh-clone evidence. Generated isolated outputs may be retained for diagnosis.",
+      "stopConditions": [
+        "Secret exposure or production access is possible.",
+        "A source repository or preservation reference would be modified by dependency installation or test execution.",
+        "A destructive operation or application behavior change becomes necessary.",
+        "Runtime state cannot be reconciled safely."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-30T05:34:04.882033+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T05:34:05.118425+00:00",
+      "ownerApproved": true,
+      "evidence": {
+        "m0cReport": {
+          "path": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900\\m0c\\M0C-REPORT.md",
+          "sha256": "1DEDC1EED53A26EB1402A7FDDB1CAD24087770F29969B48076E84430CBA8051B",
+          "bytes": 3043
+        }
+      },
+      "testResults": {
+        "Documented ATLAS local CI records unit tests, passes, failures, skips, AST, actionlint, security, and Git results with the known Windows symlink limitation preserved.": true,
+        "Clearcoat npm test, lint, TypeScript, web export, and available Edge Function checks run against existing lockfile procedures without production access.": true,
+        "Each committed baseline is cloned into a fresh isolated location and verified to contain required source, tests, documentation, and workflows without excluded sensitive or generated material.": true,
+        "Feasible checks are rerun from the fresh copies with actual outcomes recorded.": true,
+        "No native-device, live-payment, live-SMS, migration, deployment, production, payment, SMS, or remote mutation is claimed or performed.": true
+      },
+      "completedAt": "2026-11-30T05:52:44.459482+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "162595CD9F7A019733D63DB754F9BD95C0F142080201C59FCEE452C6132BDF34"
+    },
+    {
+      "id": "ATLAS2-M0D",
+      "title": "Configure private GitHub remotes and hosted CI",
+      "problem": "Private repositories, reviewed baseline pushes, immutable hosted CI, and remote recovery require a verified GitHub identity and repository permissions.",
+      "targetClassification": "real-application",
+      "actionClass": "external",
+      "owner": "gateway-owner",
+      "worker": "devops",
+      "workspace": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900",
+      "role": "implementer",
+      "ownedPaths": [
+        "m0d"
+      ],
+      "dependencies": [
+        "ATLAS2-M0C"
+      ],
+      "acceptanceTests": [
+        "GitHub account identity and repository permissions are verified before any remote operation.",
+        "Private repositories use the exact preferred names atlas-org and clearcoat with no silent renaming.",
+        "Reviewed branches are pushed without force and workflows pin third-party Actions to immutable SHAs with least privilege and no deployment jobs.",
+        "Remote contents, hosted CI, and fresh remote-clone checks are verified without credential exposure."
+      ],
+      "requiredEvidence": [
+        "m0dReport"
+      ],
+      "rollback": "No remote operation is attempted while identity is unavailable; preserve all local baselines and evidence.",
+      "stopConditions": [
+        "GitHub account identity or permissions are uncertain.",
+        "A preferred repository name is unavailable.",
+        "Secret exposure is possible or a destructive operation appears necessary."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-30T05:57:48.772687+00:00",
+      "blockHistory": [
+        {
+          "reason": "GitHub identity remains unavailable: no account, no scopes, repository grants unknown. Stop before any remote operation; owner reconnect required.",
+          "recordedAt": "2026-11-30T05:57:49.177039+00:00"
+        }
+      ],
+      "startedAt": "2026-11-30T05:57:48.976010+00:00",
+      "ownerApproved": true,
+      "unblockedAt": "2026-11-30T07:24:26.470292+00:00",
+      "evidence": {
+        "m0dReport": {
+          "path": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m0-022900\\m0d\\M0D-REPORT.md",
+          "sha256": "4626E7014E6AF66282EF98114AE1DC4535AD586B958547EF4260A1913B06499E",
+          "bytes": 3260
+        }
+      },
+      "testResults": {
+        "GitHub account identity and repository permissions are verified before any remote operation.": true,
+        "Private repositories use the exact preferred names atlas-org and clearcoat with no silent renaming.": true,
+        "Reviewed branches are pushed without force and workflows pin third-party Actions to immutable SHAs with least privilege and no deployment jobs.": true,
+        "Remote contents, hosted CI, and fresh remote-clone checks are verified without credential exposure.": true
+      },
+      "completedAt": "2026-11-30T12:09:48.481140+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "EED742AA518E8D821A95D3428D5FC58CFC6F4ADD3ED3C078FB8B53D761A49FC9"
+    },
+    {
+      "id": "ATLAS2-M0E",
+      "title": "Independently assess ATLAS 2.0 Milestone 0",
+      "problem": "M0A-M0C have local evidence and M0D is blocked by unavailable GitHub identity. Independent acceptance must verify preservation, baseline integrity, local reproducibility, and all remaining limitations without inventing remote proof.",
+      "targetClassification": "atlas-local",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "reviewer",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "reviewer",
+      "ownedPaths": [
+        "docs/verification/ATLAS2-M0-COMPLETION-REPORT.md"
+      ],
+      "dependencies": [
+        "ATLAS2-M0C"
+      ],
+      "acceptanceTests": [
+        "Reviewer verifies initial preservation, no destructive Git operations, sensitive/generated exclusions, and baseline commit parentage.",
+        "Reviewer verifies local and fresh-clone claims and that M0D remote/hosted claims are absent rather than fabricated.",
+        "Final report records commit IDs, local results, M0D blocker, remaining state, Reviewer verdict, limitations, and next owner decision.",
+        "Overall status is PARTIAL while GitHub identity and hosted CI remain unverified.",
+        "No Milestone 1, remote, production, deployment, payment, SMS, migration, or application behavior work occurs."
+      ],
+      "requiredEvidence": [
+        "m0eReport"
+      ],
+      "rollback": "Preserve all baseline commits and evidence; supersede only the final report with retained prior versions if correction is needed.",
+      "stopConditions": [
+        "Any evidence cannot be reconciled safely.",
+        "A remote or hosted result would need to be invented.",
+        "A destructive operation or secret exposure is possible."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-30T05:57:49.395757+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T05:57:49.603932+00:00",
+      "ownerApproved": false,
+      "evidence": {
+        "m0eReport": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\ATLAS2-M0-COMPLETION-REPORT.md",
+          "sha256": "3A4F25FA4376688740DD485F351C588A65625BA3062C04FE0B3F81AE40DEBEEC",
+          "bytes": 6629
+        }
+      },
+      "testResults": {
+        "Reviewer verifies initial preservation, no destructive Git operations, sensitive/generated exclusions, and baseline commit parentage.": true,
+        "Reviewer verifies local and fresh-clone claims and that M0D remote/hosted claims are absent rather than fabricated.": true,
+        "Final report records commit IDs, local results, M0D blocker, remaining state, Reviewer verdict, limitations, and next owner decision.": true,
+        "Overall status is PARTIAL while GitHub identity and hosted CI remain unverified.": true,
+        "No Milestone 1, remote, production, deployment, payment, SMS, migration, or application behavior work occurs.": true
+      },
+      "completedAt": "2026-11-30T06:07:21.440633+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "25E77C5B340119A0A39C380C5FB203BDA8E294A8132C9A12B1320E29305AA912"
+    },
+    {
+      "id": "ATLAS2-M0E-REMOTE",
+      "title": "Accept completed Milestone 0 including private GitHub and hosted CI",
+      "problem": "M0D was blocked when M0E first returned PARTIAL. Private remotes, hosted CI, and remote recovery now pass, requiring a preserved superseding final acceptance and report.",
+      "targetClassification": "atlas-local",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "reviewer",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "reviewer",
+      "ownedPaths": [
+        "docs/verification/ATLAS2-M0-COMPLETION-REPORT.md"
+      ],
+      "dependencies": [
+        "ATLAS2-M0D"
+      ],
+      "acceptanceTests": [
+        "The earlier PARTIAL report and blocker history are preserved externally before supersession.",
+        "Reviewer independently verifies private remotes, hosted successes, preserved failed runs, and fresh remote-clone checks.",
+        "Final report records baseline and workflow commit IDs, private URLs, local and hosted results, remaining limitations, and final Reviewer verdict.",
+        "Overall status is PASS only if every M0A-M0E requirement is supported by evidence.",
+        "No Milestone 1, deployment, production, payment, SMS, migration, or application behavior work occurs."
+      ],
+      "requiredEvidence": [
+        "m0eRemoteReport"
+      ],
+      "rollback": "Retain the original PARTIAL report and all commits/evidence; supersede only the final report with the prior version preserved.",
+      "stopConditions": [
+        "Any remote or hosted claim lacks evidence.",
+        "A secret, destructive operation, or production change is possible."
+      ],
+      "status": "completed",
+      "registeredAt": "2026-11-30T12:09:48.715790+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T12:09:48.960692+00:00",
+      "ownerApproved": false,
+      "evidence": {
+        "m0eRemoteReport": {
+          "path": "C:\\ATLAS\\org\\docs\\verification\\ATLAS2-M0-COMPLETION-REPORT.md",
+          "sha256": "F81AF0425EC57A14E5E9B5AD2F3CE9C4A4E9E6351E5C031E6FA69C77BE0E8BCA",
+          "bytes": 7696
+        }
+      },
+      "testResults": {
+        "The earlier PARTIAL report and blocker history are preserved externally before supersession.": true,
+        "Reviewer independently verifies private remotes, hosted successes, preserved failed runs, and fresh remote-clone checks.": true,
+        "Final report records baseline and workflow commit IDs, private URLs, local and hosted results, remaining limitations, and final Reviewer verdict.": true,
+        "Overall status is PASS only if every M0A-M0E requirement is supported by evidence.": true,
+        "No Milestone 1, deployment, production, payment, SMS, migration, or application behavior work occurs.": true
+      },
+      "completedAt": "2026-11-30T12:17:52.201264+00:00",
+      "originalStatus": "completed",
+      "canonicalStatus": "completed",
+      "recordFingerprint": "C95D9FD4C42C97D4416FF6ABF7179A77D4029DA9E9A045CA1E6C85594D9C9D79"
+    },
+    {
+      "id": "ATLAS2-M1A",
+      "title": "Design control-plane core and preview legacy migration",
+      "problem": "M1 requires an authoritative durable SQLite control plane while preserving M0 state and existing policy. M1A must inventory contracts and produce a non-writing schema/migration design and preview before implementation or cutover.",
+      "targetClassification": "atlas-local",
+      "actionClass": "routine-local",
+      "owner": "gateway-owner",
+      "worker": "coder",
+      "workspace": "C:\\ATLAS\\org",
+      "role": "implementer",
+      "ownedPaths": [
+        "docs/architecture/atlas2-m1",
+        "docs/verification/atlas2-m1",
+        "schema/atlas2-m1",
+        "tools/atlas_control_plane.py",
+        "testing/test_control_plane_schema.py"
+      ],
+      "dependencies": [
+        "ATLAS2-M0E-REMOTE"
+      ],
+      "acceptanceTests": [
+        "Current tools, callers, tests, data contracts, existing orchestration/delivery state, and M0 evidence are inventoried with exact paths and hashes.",
+        "Schema, domain boundaries, normalized data model, status mappings, migration provenance, and compatibility risks are documented.",
+        "A non-writing migration preview reports counts, mappings, warnings, errors, and ambiguous records without altering legacy JSON or operational authority.",
+        "Initial versioned SQLite migrations and validation tests cover required tables and core constraints without cutting over authority.",
+        "M1A-REPORT.md, schema-design.md, legacy-state-inventory.json, migration-preview.json, and compatibility-register.md exist and are nonempty.",
+        "No Clearcoat, worker execution, external service, production, credential, or historical-state mutation occurs."
+      ],
+      "requiredEvidence": [
+        "m1aReport"
+      ],
+      "rollback": "Remove no historical state; retain the M1A artifacts and external preflight backup. New uncommitted design files may be superseded with retained prior versions.",
+      "stopConditions": [
+        "Existing state cannot be located or interpreted safely.",
+        "A schema or mapping would change owner-approval policy or historical meaning.",
+        "Worker execution, Clearcoat modification, credentials, or an external service would be required."
+      ],
+      "status": "in_progress",
+      "registeredAt": "2026-11-30T19:44:55.333113+00:00",
+      "blockHistory": [],
+      "startedAt": "2026-11-30T19:44:55.552674+00:00",
+      "ownerApproved": false,
+      "originalStatus": "in_progress",
+      "canonicalStatus": "running",
+      "recordFingerprint": "B8211BB064C970A64DC6039B9F67C3B57B7F153F6189E4EC13D51F80C97A9651"
+    }
+  ],
+  "warnings": [
+    {
+      "severity": "warning",
+      "kind": "evidence-byte-mismatch",
+      "workOrderId": "ATLAS2-M0E",
+      "artifact": "m0eReport",
+      "path": "C:\\ATLAS\\org\\docs\\verification\\ATLAS2-M0-COMPLETION-REPORT.md",
+      "expectedBytes": 6629,
+      "actualBytes": 7696
+    }
+  ],
+  "errors": [],
+  "importStrategy": "Deterministic fingerprints and one transaction per explicit snapshot; repeat import must not duplicate records.",
+  "preflightComparison": {
+    "path": "C:\\ATLAS-Backups\\2026-11-30\\atlas2-m1\\legacy\\atlas-orchestration-state.json",
+    "bytes": 36643,
+    "sha256": "3A847F0520DC5F61E89CA3F46650B7E30A023F61C64C891E0B1650AE7646AB4E",
+    "note": "The preflight snapshot and current source are distinct; the live source may include subsequently registered M1 work."
+  },
+  "previewFingerprint": "61534F5E7F0CA4437E8653AF38921A9B59188824FC9CEC0B8D0BF0370441BB36"
+}
