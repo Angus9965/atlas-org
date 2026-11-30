@@ -1,0 +1,21 @@
+name: Feature request
+description: Define a scoped outcome and acceptance evidence
+title: '[Feature]: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome and user value
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and test procedure
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Ownership, dependencies, security, and approval constraints

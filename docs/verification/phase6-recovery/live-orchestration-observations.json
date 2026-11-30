@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "observationWindowUtc": {
+    "start": "2026-11-29T22:51:00Z",
+    "end": "2026-11-29T23:07:54.474597+00:00"
+  },
+  "scope": {
+    "orchestrator": "pablo",
+    "applicationReadOnly": true,
+    "applicationCodeChangesMade": false,
+    "dependenciesInstalled": false,
+    "migrationsApplied": false,
+    "deploymentsPerformed": false,
+    "paymentsInitiated": false,
+    "backupRepeated": false
+  },
+  "openClaw": {
+    "version": "2026.11.6",
+    "sessionKey": "agent:pablo:dashboard:1223b3e9-5df0-434f-97d4-d9275aa18493",
+    "runtime": "OpenClaw Default",
+    "execution": "direct",
+    "gatewayStatusCommandExitCode": 0,
+    "gatewayUptimeObserved": "3d 21h",
+    "configuredDefaultModel": "bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "pinnedOrchestratorModel": "nvidia-direct/moonshotai/kimi-k3.1-pro",
+    "agentsListAllowAny": false,
+    "configuredSpecialists": [
+      "coder",
+      "designer",
+      "devops",
+      "researcher",
+      "reviewer",
+      "tester",
+      "writer"
+    ],
+    "specialistModel": "bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "canonicalLiveInstructionHashMatches": {
+      "pablo": true,
+      "coder": true,
+      "designer": true,
+      "devops": true,
+      "researcher": true,
+      "reviewer": true,
+      "tester": true,
+      "writer": true
+    }
+  },
+  "executionIntegrations": {
+    "codex": {
+      "cliVersion": "0.169.0",
+      "appServerEndpointId": "local",
+      "appServerTransport": "stdio-proxy",
+      "appServerHealthy": true,
+      "storedSessionsReturned": 50,
+      "storedSessionErrors": [],
+      "note": "Endpoint health and stored-session visibility are current proof; this observation did not start a Codex implementation turn."
+    },
+    "openCode": {
+      "cliVersion": "2.4.1",
+      "processesObserved": true,
+      "parentAndChildrenInactiveByOwnerHandoff": true,
+      "note": "A running process is not proof of an active assignment or usable parent session. No OpenCode work was started in this recovery."
+    },
+    "hermes": {
+      "version": "0.23.5",
+      "gatewayRunning": true,
+      "model": "nvidia/minimaxai/minimax-m3.1-flash",
+      "provider": "custom",
+      "jobs": 0,
+      "kanbanCurrentBoard": "default",
+      "kanbanCounts": {
+        "done": 1,
+        "active": 0,
+        "blocked": 0
+      },
+      "note": "Hermes is reachable and retains its historical local board; protected ATLAS work-order JSON is the recovery execution authority."
+    }
+  },
+  "modelServices": {
+    "dockerContainers": {
+      "bifrost-model-router-core": "Up 3 days; internal 8080/tcp",
+      "bifrost-model-router-gateway": "Up 3 hours; 127.0.0.1:8082->8082/tcp",
+      "bifrost-responses-shim": "Up 2 hours; 127.0.0.1:80->8083/tcp",
+      "openwebui": "Up 7 days (healthy); port 3000"
+    },
+    "sanitizedUsageEvidence": "docs/verification/phase6-recovery/bifrost-usage-recovery.json",
+    "usageWindowTruncated": true,
+    "usageWarning": "Aggregate status counts are not all attributable to Phase 6 and must not be presented as a complete 72-hour census."
+  },
+  "persistentState": {
+    "documentedOrchestrationPath": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-orchestration-state.json",
+    "documentedDeliveryPath": "C:\\ATLAS-Backups\\2026-11-26\\phase4\\atlas-delivery-state.json",
+    "priorFilesFound": false,
+    "searchScopes": [
+      "C:\\ATLAS",
+      "C:\\ATLAS-Backups",
+      "C:\\Users\\Angus\\.openclaw\\workspace"
+    ],
+    "recoveryAction": "Initialized a new empty orchestration state at the documented path; did not initialize or resume delivery state.",
+    "historicalWorkOrdersRecovered": false
+  },
+  "preservation": {
+    "immutableBaseline": "C:\\ATLAS\\workspaces\\fieldvault-baseline-20261128-111918",
+    "developmentCopy": "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603",
+    "baselineVerificationPassedAt": "2026-11-28T17:04:39.797424+00:00",
+    "workingVerificationPassedAt": "2026-11-28T17:22:17.477567+00:00",
+    "verifiedFileCount": 57767,
+    "verifiedBytes": 569393221,
+    "verifiedMismatches": [],
+    "developmentBranch": "atlas/phase6-clearcoat",
+    "developmentHead": "unborn; zero commits",
+    "developmentRemotes": [],
+    "currentGitInspection": "Read-only status confirms staged, unstaged, deleted, and untracked state remains; no Git mutation was performed.",
+    "assessmentJsonSyntaxValid": [
+      "docs/assessments/feature-inventory.json",
+      "docs/research/detailing-market-sources.json",
+      "docs/design/design-defect-register.json",
+      "docs/assessments/integration-inventory.json"
+    ]
+  },
+  "handoffDiscrepancies": [
+    "The recovery handoff says architecture and market research failed, and the workers did fail, but nonempty controller-authored artifacts already exist and must be validated rather than blindly repeated.",
+    "The Phase 6 log records later rebrand, backend, testing, and Dashboard work. Those files are preserved, but this recovery did not authorize or perform further application development.",
+    "The assessments describe a pre-change static snapshot; later changes are not retroactively verified by those assessments."
+  ]
+}

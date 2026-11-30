@@ -1,0 +1,6 @@
+{
+  "The report contains every owner-requested section and exact evidence paths.": true,
+  "Verified functionality is distinguished from configured but unused or historically verified functionality.": true,
+  "Recovered findings, remaining assessment limits, work-order counts, and model reliability problems are accurate.": true,
+  "The report is nonempty and no further application development or prohibited operation occurs.": true
+}

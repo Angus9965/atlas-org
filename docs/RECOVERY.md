@@ -1,0 +1,133 @@
+# ATLAS Backup and Recovery Procedure
+
+## 1. Current recovery status
+
+- Local eight-component encrypted backup and isolated recovery are verified.
+- `ATLAS Daily Encrypted Local Backup` is registered and tested with result 0,
+  `Ready`, no external access, and no retention deletion.
+- C: and E: are separate physical disks, but E: is **not a trusted recovery device**.
+  Its FAT32 volume reports `Full Repair Needed`, and its previous full-copy OpenClaw
+  ciphertext failed SHA-256 verification. Do not write to, format, repair, repartition,
+  erase, or rely on E:.
+- Full physically independent recovery is **BLOCKED** until a different healthy
+  physical device is supplied. Required safe free capacity: at least 4 GiB for the
+  current component set; more headroom is recommended for future growth.
+
+Evidence: `C:\ATLAS-Backups\2026-11-27\phase5\baseline\physical-storage.json`.
+
+## 2. Protected assets and dependencies
+
+| Component | Required recovery content |
+|---|---|
+| ATLAS org | Working source/docs/tools/tests and `org.bundle` with Git history |
+| OpenClaw | `openclaw.json`, Codex extension manifests, eight role instruction files, consistent `openclaw.sqlite` |
+| Hermes | Configuration, protected auth material, memories, skills, sessions, consistent state/Kanban/projects databases |
+| Codex | Configuration, auth material, source state, and consistent SQLite snapshots |
+| OpenCode | `opencode.jsonc` and consistent `opencode.db` |
+| Bifrost | `bifrost-data.tar.gz` volume and, where present, router `config.json` |
+| ECC/Memory Vault | ECC Git bundle, package manifests, and Memory Vault records |
+| Applications | Existing repository/file bundles and source archives; CRC verification only in Phase 5 |
+| Manifests | `backup-manifest.json`, encrypted/plain SHA-256, file counts, external-copy warnings |
+| Runtime dependencies | Python 3.14, age v1.3.2, Git, PowerShell, Docker, OpenClaw, Hermes, OpenCode, Node where required, actionlint for CI |
+
+The age private identity remains only at `C:\ATLAS-Backups\keys\identity.txt` on
+ACL-protected NTFS. Never print it, copy it to removable media, or include it in Git,
+reports, prompts, or logs. Decrypted recovery files also require owner/SYSTEM/
+Administrators ACLs on NTFS.
+
+## 3. Create and inspect backups
+
+```powershell
+$py = "C:\Users\Angus\AppData\Local\Python\pythoncore-3.14-64\python.exe"
+$tool = "C:\ATLAS\org\tools\atlas_backup.py"
+& $py -B $tool create --output "C:\ATLAS-Backups\<date>\daily-<new-id>"
+& $py -B $tool verify --backup "C:\ATLAS-Backups\<date>\daily-<new-id>" --output "C:\ATLAS-Backups\<date>\recovery-<new-id>"
+```
+
+Creation writes a durable manifest before optional external access. Verification
+checks encrypted hashes, decrypted original hashes, ZIP CRC, and safe archive paths.
+Org and application archives explicitly include source `tools/` directories while
+excluding dependency caches; an earlier recovery that omitted `org/tools` is preserved
+as a failed check and must not be treated as restorable ATLAS source.
+
+Daily operation uses `tools/atlas_daily_backup.ps1`; inspect logs under
+`C:\ATLAS-Backups\scheduler-logs`.
+
+## 4. Genuine isolated recovery
+
+Use a new output directory on protected NTFS. Never point recovery at the active org,
+configuration, database, or service directories.
+
+```powershell
+& $py -B C:\ATLAS\org\tools\atlas_recovery.py recover `
+  --backup "C:\ATLAS-Backups\2026-11-26\phase4\daily-20261126-atlas" `
+  --output "C:\ATLAS-Backups\2026-11-27\phase5\full-recovery" `
+  --run-tests
+```
+
+The recovery tool must:
+
+1. Require a new output directory and reject unsafe existing destinations.
+2. Verify every encrypted component against `backup-manifest.json`.
+3. Decrypt only with the protected identity and verify each decrypted SHA-256.
+4. Check ZIP CRC and reject absolute, drive, backslash, traversal, duplicate, and
+   symlink entries before extraction.
+5. Extract each component into an isolated recovery directory; never overwrite active data.
+6. Validate recovered SQLite databases read-only with `integrity_check` and
+   `foreign_key_check`.
+7. Validate required configuration/state structures, JSON/TOML/JSONC where present,
+   Git bundles, and Bifrost nested tar paths without printing protected contents.
+8. Verify the applications archive by CRC only; do not extract unrelated applications.
+9. Run restored ATLAS unit tests with `--run-tests` and preserve stdout/stderr/exit results.
+10. Write `recovery-report.json` containing hashes, paths, counts, checks, and PASS/FAIL,
+    but no credential values or raw configuration.
+
+A passing local recovery proves the encrypted set can be restored and tested. It does
+not prove physically independent disaster recovery.
+
+## 5. Physically independent recovery — currently blocked
+
+When the owner supplies a healthy separate device:
+
+1. Verify disk number, model, bus, drive-letter mapping, filesystem, health, and free
+   capacity. Confirm it is not the C: physical disk.
+2. Use only encrypted component archives and sanitized manifests. Never copy the age
+   identity, plaintext configuration, decrypted databases, or recovery directory to it.
+3. Ensure every individual file fits the destination filesystem and free capacity.
+4. Copy with `atlas_backup.py copy-external --external-timeout 120`; hash-verify every
+   external file. Stop on the first error or uncertain worker liveness.
+5. Attach the device, read the external set, and run `atlas_recovery.py recover` into a
+   new ACL-protected NTFS directory with `--run-tests`.
+6. Record physical disk evidence, external hashes, restored database/config checks,
+   and the final report. Do not claim success from copying alone.
+
+No further E: copy is authorized by this procedure.
+
+## 6. Active-service restoration after isolated proof
+
+Only after a separate owner authorization and isolated PASS:
+
+1. Preserve a new pre-restore backup and record active config/database hashes.
+2. Stop the specific service being restored; do not restart all ATLAS services as a shortcut.
+3. Restore only the intended component into its documented location. Never restore the
+   applications component into unrelated projects as part of ATLAS recovery.
+4. Restore SQLite files only while the owning service is stopped. Do not replace live
+   databases from file-level copies taken outside the consistent recovery set.
+5. Restore Bifrost volume/config with both Bifrost containers stopped, then start core
+   before gateway. Validate routing without printing virtual keys.
+6. Start the affected service and run OpenClaw/Hermes health, database integrity,
+   provider inference, agent inventory, and scoped policy checks.
+7. Preserve the old and new states and rollback only the targeted component if checks fail.
+
+## 7. Scheduling and capacity
+
+- Daily task: `ATLAS Daily Encrypted Local Backup`, 02:00, `StartWhenAvailable`,
+  two-hour limit, no overlapping instances, interactive-logon principal.
+- The wrapper refuses to start below 15 GB free on C:. No automatic retention deletion
+  is permitted; capacity growth requires owner review rather than an unapproved cleanup.
+- Inspect current state:
+
+```powershell
+Get-ScheduledTask -TaskName "ATLAS Daily Encrypted Local Backup"
+Get-ScheduledTaskInfo -TaskName "ATLAS Daily Encrypted Local Backup"
+```

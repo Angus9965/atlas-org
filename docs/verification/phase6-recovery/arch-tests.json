@@ -1,0 +1,6 @@
+{
+  "The existing architecture assessment and feature inventory are checked against the immutable pre-change baseline without repeating the full assessment.": true,
+  "Unsupported or stale findings and later development changes are explicitly separated.": true,
+  "The recovery artifact is nonempty, cites exact source paths, and records static-only limitations.": true,
+  "No application source, dependency, database, service, or Git mutation occurs.": true
+}

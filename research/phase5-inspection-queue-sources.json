@@ -1,0 +1,274 @@
+{
+  "research": {
+    "topic": "Phase 5 synthetic Inspection Queue: disposable offline Python CLI",
+    "access_date": "2026-11-27",
+    "documentation_version_observed": "3.15.2",
+    "source_policy": "Current official Python documentation only",
+    "scope": "argparse subcommands/choices; JSON arrays, JSON Lines and Unicode; pathlib; tempfile.mkstemp; os.fsync/os.replace; unittest discovery/subtests",
+    "code_changes": false
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.python.org/3/library/argparse.html",
+      "title": "argparse — Parser for command-line options, arguments and subcommands — Python 3.15.2 documentation",
+      "publisher": "Python Software Foundation",
+      "documentation_version": "3.15.2",
+      "page_date": "2026-11-27 12:37 UTC",
+      "access_date": "2026-11-27",
+      "facts": [
+        {
+          "id": "F-ARG-1",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/argparse.html#subcommands",
+          "statement": "ArgumentParser.add_subparsers() supports subcommands; add_parser() takes a command name and returns a configurable ArgumentParser. required controls whether a subcommand must be provided and defaults to False."
+        },
+        {
+          "id": "F-ARG-2",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/argparse.html#choices",
+          "statement": "choices restricts an argument to allowable values, parsing reports an error for an unacceptable value, and choices are checked after type conversion."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.python.org/3/library/json.html",
+      "title": "json — JSON encoder and decoder — Python 3.15.2 documentation",
+      "publisher": "Python Software Foundation",
+      "documentation_version": "3.15.2",
+      "page_date": "2026-11-27 12:37 UTC",
+      "access_date": "2026-11-27",
+      "facts": [
+        {
+          "id": "F-JSON-1",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/json.html#basic-usage",
+          "statement": "json.load() deserializes a file-like object containing a JSON document; json.loads() deserializes a str, bytes, or bytearray containing a JSON document; invalid JSON raises JSONDecodeError."
+        },
+        {
+          "id": "F-JSON-2",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/json.html#encoders-and-decoders",
+          "statement": "The decoder maps JSON arrays to Python lists and JSON objects to Python dictionaries; the encoder maps Python lists and tuples to JSON arrays."
+        },
+        {
+          "id": "F-JSON-3",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/json.html#cmdoption-json-json-lines",
+          "statement": "The json command-line option --json-lines parses every input line as a separate JSON object."
+        },
+        {
+          "id": "F-JSON-4",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/json.html#json.dump",
+          "statement": "JSON is not a framed protocol, and repeated json.dump() calls to the same file object do not by themselves produce a valid single JSON file."
+        },
+        {
+          "id": "F-JSON-5",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/json.html#character-encodings",
+          "statement": "JSON uses UTF-8, UTF-16, or UTF-32, with UTF-8 recommended for maximum interoperability. ensure_ascii=True is the default and escapes non-ASCII/non-printable characters; ensure_ascii=False outputs characters as-is except required escapes."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.python.org/3/library/pathlib.html",
+      "title": "pathlib — Object-oriented filesystem paths — Python 3.15.2 documentation",
+      "publisher": "Python Software Foundation",
+      "documentation_version": "3.15.2",
+      "page_date": "2026-11-27 12:37 UTC",
+      "access_date": "2026-11-27",
+      "facts": [
+        {
+          "id": "F-PATH-1",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/pathlib.html#concrete-paths",
+          "statement": "pathlib.Path instantiates a concrete path appropriate to the running platform."
+        },
+        {
+          "id": "F-PATH-2",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/pathlib.html#reading-and-writing-files",
+          "statement": "Path.open() behaves like built-in open() and accepts encoding; Path.read_text() opens, reads, and closes a file; Path.write_text() opens, writes, and closes a file and overwrites an existing same-name file."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.python.org/3/library/tempfile.html",
+      "title": "tempfile — Generate temporary files and directories — Python 3.15.2 documentation",
+      "publisher": "Python Software Foundation",
+      "documentation_version": "3.15.2",
+      "page_date": "2026-11-27 12:37 UTC",
+      "access_date": "2026-11-27",
+      "facts": [
+        {
+          "id": "F-TEMP-1",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/tempfile.html#tempfile.mkstemp",
+          "statement": "mkstemp() returns an open OS-level file descriptor and absolute pathname, accepts dir to select the creation directory, has no creation race assuming correct os.O_EXCL platform behavior, and requires the caller to close the descriptor and delete the file."
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.python.org/3/library/os.html",
+      "title": "os — Miscellaneous operating system interfaces — Python 3.15.2 documentation",
+      "publisher": "Python Software Foundation",
+      "documentation_version": "3.15.2",
+      "page_date": "2026-11-27 12:37 UTC",
+      "access_date": "2026-11-27",
+      "facts": [
+        {
+          "id": "F-OS-1",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/os.html#os.fdopen",
+          "statement": "os.fdopen() returns an open file object connected to an integer file descriptor and otherwise accepts built-in open() arguments."
+        },
+        {
+          "id": "F-OS-2",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/os.html#os.fsync",
+          "statement": "For a buffered file object f, call f.flush() and then os.fsync(f.fileno()) to ensure internal buffers are written to disk; os.fsync() is available on Unix and Windows."
+        },
+        {
+          "id": "F-OS-3",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/os.html#os.replace",
+          "statement": "os.replace() renames a file or directory, silently replaces an existing destination file when permitted, may fail across filesystems, and a successful rename is documented as atomic (a POSIX requirement)."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.python.org/3/library/unittest.html",
+      "title": "unittest — Unit testing framework — Python 3.15.2 documentation",
+      "publisher": "Python Software Foundation",
+      "documentation_version": "3.15.2",
+      "page_date": "2026-11-27 12:37 UTC",
+      "access_date": "2026-11-27",
+      "facts": [
+        {
+          "id": "F-TEST-1",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/unittest.html#test-discovery",
+          "statement": "python -m unittest discover performs discovery; -s, -p, and -t select start directory, filename pattern, and top-level directory; test files must be importable from the top level and discovery imports test modules."
+        },
+        {
+          "id": "F-TEST-2",
+          "label": "fact",
+          "locator": "https://docs.python.org/3/library/unittest.html#unittest.TestCase.subTest",
+          "statement": "TestCase.subTest() returns a context manager for a subtest; optional message and parameters are displayed on failure, and a test case can contain any number of subtests."
+        }
+      ]
+    }
+  ],
+  "inferences": [
+    {
+      "id": "I-CLI-1",
+      "label": "inference",
+      "source_ids": ["S1"],
+      "statement": "Use separate subparsers for filtered viewing, summary, and export, with choices validating the owner-approved severity and status vocabularies."
+    },
+    {
+      "id": "I-FILTER-1",
+      "label": "inference",
+      "source_ids": ["S1", "S2"],
+      "statement": "After the owner defines severity order, map names to ranks and use rank(record_severity) >= rank(requested_minimum) as an inclusive minimum-severity predicate; compare status explicitly and, as a candidate rule, require both predicates when both filters are supplied."
+    },
+    {
+      "id": "I-FILTER-2",
+      "label": "inference",
+      "source_ids": ["S2"],
+      "statement": "Use one reusable filter predicate and the same filtered collection for viewing, summary, and export to keep their record populations consistent."
+    },
+    {
+      "id": "I-SUMMARY-1",
+      "label": "inference",
+      "source_ids": ["S2"],
+      "statement": "A candidate summary contains the total filtered record count and severity/status group counts computed from that same filtered collection; grouped counts should reconcile to the total when all accepted records are covered."
+    },
+    {
+      "id": "I-JSON-1",
+      "label": "inference",
+      "source_ids": ["S2"],
+      "statement": "Load a JSON array once and validate a top-level list of record objects; for JSON Lines, iterate over lines and call json.loads() per accepted line with line-numbered errors."
+    },
+    {
+      "id": "I-JSON-2",
+      "label": "inference",
+      "source_ids": ["S2"],
+      "statement": "Serialize a filtered JSON-array export with one json.dump() call. If JSON Lines export is accepted, use json.dumps() per record plus explicit newline delimiters."
+    },
+    {
+      "id": "I-UNICODE-1",
+      "label": "inference",
+      "source_ids": ["S2", "S3"],
+      "statement": "Use Path-based paths and explicit UTF-8 text encoding. Retain ensure_ascii=True for ASCII-escaped output or select ensure_ascii=False only if literal Unicode output is accepted."
+    },
+    {
+      "id": "I-ATOMIC-1",
+      "label": "inference",
+      "source_ids": ["S2", "S3", "S4", "S5"],
+      "statement": "For filtered atomic export, finish filtering, create a temporary file with mkstemp(dir=destination.parent), wrap its descriptor with os.fdopen(), serialize the filtered array as UTF-8, flush, fsync, close, then os.replace() the destination; clean up the temporary file on pre-replacement failure."
+    },
+    {
+      "id": "I-ATOMIC-2",
+      "label": "inference",
+      "source_ids": ["S4", "S5"],
+      "statement": "Same-parent temporary-file placement avoids introducing the documented cross-filesystem replacement failure through temporary-file placement; delaying replacement keeps serialization and synchronization failures ahead of destination replacement."
+    },
+    {
+      "id": "I-TEST-1",
+      "label": "inference",
+      "source_ids": ["S6"],
+      "statement": "Use discoverable importable tests and subtests for severity boundaries, statuses, combined filters, summaries, malformed data, Unicode, and array/JSON Lines cases; test successful filtered replacement and pre-replacement failure cleanup without claiming power-loss durability."
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U-ACCEPTANCE-1",
+      "label": "unknown",
+      "source_ids": [],
+      "statement": "Owner/product management will set acceptance; this research supplies no acceptance criteria, users, customers, market claims, requirements, or external application facts."
+    },
+    {
+      "id": "U-RUNTIME-1",
+      "label": "unknown",
+      "source_ids": [],
+      "statement": "The supported Python runtime and target platforms were not provided; current Python 3.15.2 documentation was used for this research."
+    },
+    {
+      "id": "U-SCHEMA-1",
+      "label": "unknown",
+      "source_ids": ["S1", "S2"],
+      "statement": "Severity names/order, status names, record schema, required fields, defaults, case sensitivity, invalid-record handling, and filter combination/multi-status semantics require acceptance."
+    },
+    {
+      "id": "U-SUMMARY-1",
+      "label": "unknown",
+      "source_ids": ["S2"],
+      "statement": "Whether counts are pre- or post-filter, required groups and zero-count groups, output shape/order/format, and reporting expectations require acceptance."
+    },
+    {
+      "id": "U-JSON-1",
+      "label": "unknown",
+      "source_ids": ["S2"],
+      "statement": "Accepted input/output formats, format selection, blank-line policy, BOM/malformed-Unicode policy, and error presentation require acceptance."
+    },
+    {
+      "id": "U-DURABILITY-1",
+      "label": "unknown",
+      "source_ids": ["S4", "S5"],
+      "statement": "The cited evidence does not establish complete power-loss or directory-entry durability on every platform/filesystem, nor metadata/permission preservation; stronger atomic-persistence claims need separate evidence and acceptance."
+    },
+    {
+      "id": "U-EXPORT-1",
+      "label": "unknown",
+      "source_ids": ["S5"],
+      "statement": "Overwrite policy, destination creation rules, cleanup error reporting, required permissions, and the precise acceptance meaning of atomic export require acceptance."
+    }
+  ]
+}

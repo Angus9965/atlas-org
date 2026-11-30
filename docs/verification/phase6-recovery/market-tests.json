@@ -1,0 +1,6 @@
+{
+  "The existing market report and source JSON are read before any retrieval and only source gaps are rechecked.": true,
+  "Each material source claim is supported by an official URL or explicitly marked unverified, with access dates.": true,
+  "Facts, inferences, and unknowns remain separate and no customer, market-size, pricing, or demand claims are invented.": true,
+  "The recovery artifact is nonempty and preserves the original files and all application boundaries.": true
+}

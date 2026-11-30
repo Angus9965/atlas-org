@@ -25,7 +25,7 @@ PATTERNS = [
     (re.compile(r'(?m)^(\s*[\w.\-]*' + KEYS + r'[\w.\-]*\s*[:=]\s*)([^#\n]*)',
                 re.IGNORECASE),
      lambda m: m.group(1) + '<MASKED>'),
-    # Env style (uppercase): "NVIDIA_API_KEY=nvapi-...." / BIFROST_*_VK=sk-...
+    # Env style (uppercase): "NVIDIA_API_KEY=<MASKED>" / BIFROST_*_VK=<MASKED>
     (re.compile(r'([A-Z0-9_]*(?:API_KEY|KEY|TOKEN|SECRET|PASSWORD|VK|CREDENTIAL)[A-Z0-9_]*=)([^\s",\]]+)'),
      r'\1<MASKED>'),
     # Well-known token shapes anywhere in the text

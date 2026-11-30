@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "inspection": {
+    "architecture": {
+      "initialRunId": "5cfdcead-2a8e-4dfe-851c-ad292d9cd8cb",
+      "sessionKey": "agent:coder:subagent:561dfa57-b147-4be0-866f-f4f8a69cd43d",
+      "initialStatus": "done",
+      "requiredArtifactInitiallyPresent": false,
+      "transcriptFinding": "The worker read the assessment, feature inventory, Phase 6 log, and multiple baseline files, then stopped with a plan sentence before writing the artifact.",
+      "continuationRunId": "509d81a0-ae3f-41d1-aa76-15d4cb38e92b",
+      "continuationScope": "Resume existing evidence; inspect only remaining required files; write and verify the assigned artifact. Do not restart."
+    },
+    "market": {
+      "initialRunId": "b06d3fb1-dfcb-412f-91fc-d9c75ba6f9fe",
+      "sessionKey": "agent:researcher:subagent:91769569-a2d2-46ad-b08b-87868145a5d5",
+      "initialStatus": "failed_timeout",
+      "requiredArtifactInitiallyPresent": false,
+      "transcriptFinding": "All four official-source web_fetch calls completed successfully. The worker said it would write the artifact, then timed out before a write call.",
+      "continuationRunId": "815dd73d-7bec-458c-b61d-e6f3c43061b7",
+      "continuationScope": "Use already retrieved evidence; do not fetch again; write and verify the assigned artifact."
+    }
+  },
+  "modelEvidence": {
+    "requested": "bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "provider": "bifrost-router",
+    "transcriptResponseModel": "private/nvidia/nemotron-3.5-super-120b-a12b",
+    "runtimeAuthoredNotice": "Model route changed: bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b → bifrost-router/private/nvidia/nemotron-3.5-super-120b-a12b.",
+    "directKimiUsedByDelegatedWorkers": false
+  },
+  "completionRule": "Initial done/failed status and pending delivery are not completion. Require a real nonempty artifact and every acceptance test before completing the persistent work order."
+}

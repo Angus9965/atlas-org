@@ -1,0 +1,37 @@
+name: Python reusable CI
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version used for test and build validation
+        required: false
+        type: string
+        default: '3.14'
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+      - name: Install project and build tools
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build twine
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then python -m pip install -e .; fi
+      - name: Run unit tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Build distributions
+        run: python -m build
+      - name: Validate distributions
+        run: python -m twine check dist/*

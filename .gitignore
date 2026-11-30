@@ -17,6 +17,7 @@ opencode.jsonc
 !config/sanitized/bifrost-config.json
 
 # Databases and runtime state
+.ecc/
 *.sqlite
 *.sqlite-*
 *.db
@@ -41,3 +42,12 @@ __pycache__/
 # Local scratch
 scratch/
 tmp/
+
+# Generated exports and local runtime profiles
+dist/
+dist-*/
+coverage/
+.expo/
+.atlas-chrome-profile/
+.claude/
+.vscode/

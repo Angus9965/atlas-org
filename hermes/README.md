@@ -1,45 +1,54 @@
-# Hermes integration notes
+# Hermes — ATLAS learning and local task system
 
-Status: **installed and running, not yet wired into ATLAS workflows.**
-ECC and cross-harness integration are Phase 4 work — nothing here has been
-changed by Phase 1.
+Status: **operational; local Kanban, verified-learning loop, and selected ECC
+skill integration demonstrated.**
 
-## Locations
+## Sources of truth
 
-| Item | Path |
-|---|---|
-| Home | `C:\Users\Angus\AppData\Local\hermes\` |
-| Config | `config.yaml` (126 KB) + `.env` (contains secrets) |
-| Auth | `auth.json` (contains secrets) |
-| State / memory DB | `state.db` |
-| Task board | `kanban.db` |
-| Projects | `projects.db` |
-| Memories | `memories\` |
-| Skills | `skills\` (13 categories, ~500 files, 3.8 MB) |
-| Sessions | `sessions\` |
-| Source install | `hermes-agent\` (git install) |
+- `state.db`: raw session history and tool evidence, not verified lessons.
+- `kanban.db`: local execution state until GitHub is explicitly authorized.
+- `memories/MEMORY.md` and `USER.md`: bounded always-on facts/preferences; keep
+  within their character budgets and never append detailed lessons blindly.
+- `memories/verified/`: curated independently verified operational lessons.
+- `skills/`: reusable reviewed procedures. Writes require approval.
+- ECC Memory Vault in an application repository: create-only **unreviewed**
+  cross-harness context and handoffs, not a competing verified store.
+- `C:\ATLAS\org`: authoritative architecture, policy, decisions, and reports.
 
-## Current model configuration
+## Learning procedure
 
-- Provider `custom`, base URL `http://127.0.0.1:80/v1` → **Bifrost**.
-- Default model `nvidia/minimaxai/minimax-m3.1-flash`.
-- Additional provider profile `bifrost-nvidia` (default model
-  `nvidia/z-ai/glm-5.3-flash`).
-- No messaging platforms configured; no direct API keys — Hermes depends entirely
-  on Bifrost being up.
+1. Record the significant problem and evidence.
+2. Investigate root cause and preserve failed approaches.
+3. Apply the smallest safe correction and verify it independently.
+4. Save a distilled unreviewed ECC handoff only when another harness needs it.
+5. Create or update a curated Hermes verified record after proof.
+6. Reuse an existing skill where possible; create a new skill only for a repeated,
+   reviewed procedure. Never auto-promote recalled content into policy.
 
-## Existing skill categories
+Demonstrations: `docs/verification/2026-11-26-shared-learning.md` and the Phase 4
+`memories/verified/atlas-scope-and-evidence-gates.md` lesson. The latter links the
+unreviewed ECC handoff `mem_20261127_1cf90ca933564e02be0e`; read/doctor evidence is
+in `C:\ATLAS-Backups\2026-11-26\phase4\learning`.
 
-`autonomous-ai-agents`, `codex-imports`, `creative`, `devops`, `email`, `media`,
-`note-taking`, `productivity`, `research`, `social-media`, `software-development`,
-`web`, `apple`.
+## Selected ECC skills
 
-## Phase 4 plan (not executed)
+`skills/ecc-imports/tdd-workflow` and `skills/ecc-imports/unified-memory` are
+listed by Hermes as local and enabled. They came from the reviewed ECC 2.2.3
+checkout. No other Hermes skill was changed, and no global hooks/plugins were
+installed. See `ecc/README.md`.
 
-1. Establish which store is canonical for lessons: Hermes `memories/` + `state.db`.
-2. Define a verified-lesson format (problem → cause → verified fix → prevention)
-   and store it in `C:\ATLAS\org\knowledge\` as an index.
-3. Sync selected Hermes skills into `C:\ATLAS\org\skills\` (Hermes stays canonical;
-   the org copy is a read-only mirror for review).
-4. Evaluate ECC Memory Vault compatibility with Hermes memory before importing.
-5. Never auto-import AI-generated "memories" as verified truth — require evidence.
+## Recovery
+
+The full pre-Phase-3 archive and isolated restore drill are in
+`C:\ATLAS-Backups\2026-11-25\phase3\00-recovery`. It contains 644 entries,
+consistent databases, configuration, memories, and all 500 original skill files.
+Restore only through the documented stopped-service recovery procedure. Never
+reset Hermes or delete databases/memories as a shortcut.
+
+## Remaining boundaries
+
+- GitHub authentication/hosted issue tracking is not configured.
+- Persistent learning does not make AI assertions true; every lesson requires
+  evidence and a current-state check.
+- ECC/Phase 4 autonomous monitoring and marketing/customer automation are not
+  enabled.

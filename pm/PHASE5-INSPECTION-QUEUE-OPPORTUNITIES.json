@@ -1,0 +1,148 @@
+{
+  "opportunities": [
+    {
+      "id": "severity-filter",
+      "title": "Inclusive deterministic minimum-severity filtering",
+      "problem": "The synthetic operator needs an inclusive severity threshold without lexical ordering, ambiguous boundaries, or unstable ties.",
+      "targetUser": "A synthetic Inspection Queue operator exercising the disposable offline CLI; this is not a real customer segment.",
+      "benefit": "The operator can isolate records at or above a known severity and obtain reproducible results shared by list, summary, and export.",
+      "owner": "coder-lane-a",
+      "reach": 6,
+      "impact": 3,
+      "confidence": 0.95,
+      "effort": 2,
+      "risk": 0.1,
+      "dependencies": [],
+      "acceptance": [
+        "The only accepted severity arguments are critical, high, medium, and low, with explicit rank critical>high>medium>low.",
+        "Each minimum is inclusive: critical selects critical; high selects critical/high; medium adds medium; low adds all severities.",
+        "When supplied alone or with status, filtered records sort critical→high→medium→low with original input order as the equal-severity tiebreaker.",
+        "An unfiltered list preserves baseline input order, duplicate-ID errors remain observable, and invalid severity leaves source and destination data unchanged."
+      ],
+      "tests": [
+        "Run subtests for all four inclusive thresholds using out-of-order input and equal-severity ties.",
+        "Verify minimum low activates deterministic filtered order even though every record matches.",
+        "Verify invalid severity fails nonzero without data or export-destination changes.",
+        "Run baseline duplicate-ID and regression tests in the separate integration copy."
+      ],
+      "sourceEvidence": [
+        "Controlled objective: C:\\ATLAS\\org\\pm\\PHASE5-INSPECTION-QUEUE-OBJECTIVE.md — minimum-severity filtering, preservation, and evidence boundary.",
+        "Research S1 — argparse subcommands and constrained choices: https://docs.python.org/3/library/argparse.html#choices",
+        "Research section 3 — explicit rank mapping and inclusive-threshold inference: C:\\ATLAS\\org\\research\\phase5-inspection-queue.md",
+        "Research S6 — unittest discovery and subtests: https://docs.python.org/3/library/unittest.html#distinguishing-test-iterations-using-subtests",
+        "Onboarding baseline: C:\\ATLAS-Backups\\2026-11-27\\phase5\\onboarding-baseline\\onboarding-audit.json — synthetic target F576889084E3FF8DB8ABB6CAB4FC1BFF0BE639B7648ECB088A634BC592AEEEDC."
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "status-filter",
+      "title": "Exact optional open/closed status filtering",
+      "problem": "The synthetic operator needs one exact open/closed predicate and deterministic AND behavior when status is combined with severity.",
+      "targetUser": "A synthetic Inspection Queue operator reviewing open or closed work in the disposable offline CLI; no real user demand is asserted.",
+      "benefit": "The operator can consistently narrow the same queue population by state without implicit defaults, aliases, or ambiguous OR semantics.",
+      "owner": "coder-lane-b",
+      "reach": 6,
+      "impact": 2,
+      "confidence": 0.95,
+      "effort": 1.5,
+      "risk": 0.1,
+      "dependencies": [],
+      "acceptance": [
+        "The optional status argument accepts only exact lowercase open or closed and excludes nonmatching statuses.",
+        "With minimum severity also present, a record is included only when both predicates pass (logical AND).",
+        "Status-only and combined results use critical→high→medium→low order with original order as the equal-severity tiebreaker.",
+        "No status argument applies no status filter; invalid status and duplicate IDs remain errors without data mutation."
+      ],
+      "tests": [
+        "Run exact open and closed filter tests with mixed severities and verify deterministic order.",
+        "Run combined severity/status tests where each predicate independently excludes at least one record.",
+        "Verify empty combined results and reject pending or other unsupported statuses without changing data.",
+        "Run baseline duplicate-ID and regression tests independently of severity-lane implementation."
+      ],
+      "sourceEvidence": [
+        "Controlled objective: C:\\ATLAS\\org\\pm\\PHASE5-INSPECTION-QUEUE-OBJECTIVE.md — open/closed filtering and preservation requirements.",
+        "Research S1 — argparse choices validate constrained values: https://docs.python.org/3/library/argparse.html#choices",
+        "Research section 3 — exact status predicate and logical-AND candidate: C:\\ATLAS\\org\\research\\phase5-inspection-queue.md",
+        "Research S6 — unittest subtests for accepted statuses and combined filters: https://docs.python.org/3/library/unittest.html#distinguishing-test-iterations-using-subtests",
+        "Onboarding baseline: C:\\ATLAS-Backups\\2026-11-27\\phase5\\onboarding-baseline\\onboarding-audit.json — disposable-synthetic inventory and command evidence."
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "summary",
+      "title": "Deterministic filtered summary counts",
+      "problem": "The synthetic operator needs counts that reconcile exactly with the filtered queue and retain zero-valued severity/status groups.",
+      "targetUser": "A synthetic Inspection Queue operator reconciling filtered records in the disposable offline CLI; this is not a customer analytics requirement.",
+      "benefit": "One stable JSON object makes list, summary, and export populations directly reconcilable, including empty results.",
+      "owner": "integration-coder",
+      "reach": 6,
+      "impact": 2,
+      "confidence": 0.9,
+      "effort": 2,
+      "risk": 0.15,
+      "dependencies": [
+        "severity-filter",
+        "status-filter"
+      ],
+      "acceptance": [
+        "Summary emits exactly one JSON object with top-level fields total, severity, and status in that serialized order.",
+        "Severity contains integer counts in critical, high, medium, low order; status contains integer counts in open, closed order; zero groups are always present.",
+        "Counts describe the same filtered collection used by list and export; total equals collection length and each grouping sums to total.",
+        "An empty result emits total zero and all six zero group counts; duplicate-ID errors are preserved and no source data changes."
+      ],
+      "tests": [
+        "Parse summary as one JSON object and assert exact fields, deterministic group order, and nonempty expected counts.",
+        "Assert zero groups and all totals for an empty filtered result.",
+        "Assert total equals filtered list/export length and both grouped-count sums for unfiltered, single-filter, and combined-filter cases.",
+        "Verify malformed/duplicate input remains an error rather than a successful zero summary."
+      ],
+      "sourceEvidence": [
+        "Controlled objective: C:\\ATLAS\\org\\pm\\PHASE5-INSPECTION-QUEUE-OBJECTIVE.md — deterministic summary counts by severity and status.",
+        "Research S2 — JSON arrays and objects decode to lists and dictionaries: https://docs.python.org/3/library/json.html#encoders-and-decoders",
+        "Research section 3 — summary must use the same filtered collection and reconcile grouped totals: C:\\ATLAS\\org\\research\\phase5-inspection-queue.md",
+        "Research S6 — focused summary/count subtests: https://docs.python.org/3/library/unittest.html#test-discovery",
+        "Onboarding baseline: C:\\ATLAS-Backups\\2026-11-27\\phase5\\onboarding-baseline\\onboarding-audit.json — product outcomes require explicit measurable acceptance."
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "atomic-export",
+      "title": "Unicode-preserving filtered atomic JSON export",
+      "problem": "The synthetic operator needs exactly the filtered records in a UTF-8 JSON array without partial replacement, ASCII-only escaping, or temporary-file litter.",
+      "targetUser": "A synthetic Inspection Queue operator creating a local extract from the disposable offline CLI; no production portability or durability claim is made.",
+      "benefit": "The operator receives the same ordered population shown and counted by the CLI while an existing destination remains intact until complete replacement.",
+      "owner": "integration-coder",
+      "reach": 6,
+      "impact": 3,
+      "confidence": 0.9,
+      "effort": 3,
+      "risk": 0.25,
+      "dependencies": [
+        "severity-filter",
+        "status-filter"
+      ],
+      "acceptance": [
+        "Export writes exactly the same filtered records and order used by list and summary as one UTF-8 JSON array with ensure_ascii=False, no BOM, preserved Unicode, and a trailing newline.",
+        "Missing destination parents are created; a uniquely named temporary file is created in the destination parent, then written, flushed, file-fsynced, closed, and passed to os.replace.",
+        "Successful export safely overwrites an existing destination; failures before replacement preserve its prior bytes and all success/handled-failure paths leave no temporary files.",
+        "Invalid arguments, invalid input, and duplicate IDs do not replace destination data; power-loss durability and directory-entry durability remain explicitly unclaimed."
+      ],
+      "tests": [
+        "Round-trip filtered Unicode records and assert array identity/order, literal non-ASCII UTF-8, no BOM, and trailing newline.",
+        "Verify nested parent creation, same-parent temporary placement, operation ordering, safe existing-file overwrite, and no temporary leftovers.",
+        "Inject serialization/write/flush/fsync failures before replacement and assert old destination bytes remain unchanged with cleanup.",
+        "Verify invalid arguments and duplicate IDs leave source/destination unchanged; do not represent these tests as power-loss or directory-entry durability proof."
+      ],
+      "sourceEvidence": [
+        "Controlled objective: C:\\ATLAS\\org\\pm\\PHASE5-INSPECTION-QUEUE-OBJECTIVE.md — filtered UTF-8 JSON-array export using atomic replacement.",
+        "Research S2 — json.dump and ensure_ascii=False character encoding: https://docs.python.org/3/library/json.html#character-encodings",
+        "Research S3 — pathlib paths and explicit encoding: https://docs.python.org/3/library/pathlib.html#reading-and-writing-files",
+        "Research S4 — same-directory tempfile.mkstemp and caller cleanup: https://docs.python.org/3/library/tempfile.html#tempfile.mkstemp",
+        "Research S5 — os.fdopen, flush/fsync, and os.replace: https://docs.python.org/3/library/os.html#os.replace",
+        "Research section 5 — same-parent temporary write sequence and explicit durability unknowns: C:\\ATLAS\\org\\research\\phase5-inspection-queue.md",
+        "Onboarding baseline: C:\\ATLAS-Backups\\2026-11-27\\phase5\\onboarding-baseline\\onboarding-audit.json — existing atomic storage component inventory and synthetic-only boundary."
+      ],
+      "complexity": "high"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+﻿{
+    "capturedAt":  "2026-11-29T23:30:55.1408002+00:00",
+    "files":  [
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\assessments\\architecture-assessment.md",
+                      "bytes":  10648,
+                      "sha256":  "0F31642AE49B5BB7A7D2573BAAB37506D51897EA0F44FDF4335527470E6C092E"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\assessments\\feature-inventory.json",
+                      "bytes":  14066,
+                      "sha256":  "7350ACC52393E7C879D30539D506FEB8990E12BBD7B24B51768F8C98391952E0"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\research\\detailing-market.md",
+                      "bytes":  6961,
+                      "sha256":  "AF3CA5FC4419A1413362052B7DBEE9F440FB278252647F7226DC6156A6275518"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\research\\detailing-market-sources.json",
+                      "bytes":  3972,
+                      "sha256":  "A53816F59AD7A3CF77F035419ECE80B616C0075848349D041FB89A7451AA3694"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\design\\design-assessment.md",
+                      "bytes":  18652,
+                      "sha256":  "A370F9475E145BFF6F43F80EFFCA42D078C8798BB953AA139E86ACB041D5836B"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\design\\design-defect-register.json",
+                      "bytes":  30492,
+                      "sha256":  "D223985EBD6C5CE5554169B7F9F1379F880F46E4536BFD3A2348770C7307D522"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\assessments\\devops-assessment.md",
+                      "bytes":  17639,
+                      "sha256":  "B5D0E5A28F5AD5719523270018ED864495E4477FB9D63551C20141A5389B3F6F"
+                  },
+                  {
+                      "path":  "C:\\ATLAS\\apps\\clearcoat-phase6-20261128-120603\\docs\\assessments\\integration-inventory.json",
+                      "bytes":  16838,
+                      "sha256":  "8624D946201E5F93808F8D4FC8A31082B7C528A51E715410C98E842C69BACC36"
+                  }
+              ]
+}

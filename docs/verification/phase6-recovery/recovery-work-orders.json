@@ -1,0 +1,163 @@
+[
+  {
+    "id": "P6R-AUDIT",
+    "title": "Verify live Phase 6 orchestration and preservation",
+    "problem": "The failed OpenCode-led execution requires a current, evidence-backed Pablo control-plane and preservation audit.",
+    "targetClassification": "atlas-local",
+    "actionClass": "routine-local",
+    "owner": "gateway-owner",
+    "worker": "pablo",
+    "workspace": "C:\\ATLAS\\org",
+    "role": "reviewer",
+    "ownedPaths": [
+      "docs/verification/phase6-recovery/live-orchestration-observations.json",
+      "docs/verification/phase6-recovery/audit-evidence.json",
+      "docs/verification/phase6-recovery/audit-tests.json"
+    ],
+    "dependencies": [],
+    "acceptanceTests": [
+      "OpenClaw session status and the exact configured specialist registry are recorded.",
+      "All eight canonical and live AGENTS.md pairs are confirmed hash-identical.",
+      "Codex endpoint health, Hermes status, Bifrost containers, preserved copies, and assessment JSON syntax are checked.",
+      "The observation artifact is nonempty and distinguishes current checks from historical claims.",
+      "No Clearcoat source, dependency, database, service, Git, deployment, payment, or backup mutation occurs."
+    ],
+    "requiredEvidence": ["liveObservations"],
+    "rollback": "Supersede only the new observation artifact while preserving the earlier version; do not alter application or historical evidence.",
+    "stopConditions": [
+      "Any credential, production, deployment, payment, migration, installation, or application-code action appears necessary.",
+      "A preserved artifact or state file would be overwritten or removed.",
+      "The assignment expands beyond read-only orchestration and assessment recovery."
+    ]
+  },
+  {
+    "id": "P6R-ARCH",
+    "title": "Recover and validate the existing architecture assessment",
+    "problem": "The architecture worker failed, but a controller-authored assessment and feature inventory exist and require bounded technical validation rather than a blind rerun.",
+    "targetClassification": "real-application",
+    "actionClass": "routine-local",
+    "owner": "gateway-owner",
+    "worker": "coder",
+    "workspace": "C:\\ATLAS\\org",
+    "role": "implementer",
+    "ownedPaths": ["docs/verification/phase6-recovery/architecture-validation.md"],
+    "dependencies": ["P6R-AUDIT"],
+    "acceptanceTests": [
+      "The existing architecture assessment and feature inventory are checked against the immutable pre-change baseline without repeating the full assessment.",
+      "Unsupported or stale findings and later development changes are explicitly separated.",
+      "The recovery artifact is nonempty, cites exact source paths, and records static-only limitations.",
+      "No application source, dependency, database, service, or Git mutation occurs."
+    ],
+    "requiredEvidence": ["architectureValidation"],
+    "rollback": "Preserve the original assessment and supersede only the new validation artifact with a retained prior version.",
+    "stopConditions": [
+      "A source correction, runtime command, dependency installation, migration, credential, deployment, payment, or Git mutation is requested or required.",
+      "The assigned Bifrost Nemotron route fails or falls back.",
+      "The existing artifact cannot be validated without broad new assessment scope."
+    ]
+  },
+  {
+    "id": "P6R-MARKET",
+    "title": "Recover and validate market-research evidence",
+    "problem": "The market worker failed, but controller-authored market and source artifacts exist and require source validation with explicit evidence gaps.",
+    "targetClassification": "real-application",
+    "actionClass": "routine-local",
+    "owner": "gateway-owner",
+    "worker": "researcher",
+    "workspace": "C:\\ATLAS\\org",
+    "role": "implementer",
+    "ownedPaths": ["research/phase6-clearcoat-market-recovery.md"],
+    "dependencies": ["P6R-AUDIT"],
+    "acceptanceTests": [
+      "The existing market report and source JSON are read before any retrieval and only source gaps are rechecked.",
+      "Each material source claim is supported by an official URL or explicitly marked unverified, with access dates.",
+      "Facts, inferences, and unknowns remain separate and no customer, market-size, pricing, or demand claims are invented.",
+      "The recovery artifact is nonempty and preserves the original files and all application boundaries."
+    ],
+    "requiredEvidence": ["marketRecovery"],
+    "rollback": "Preserve original research and supersede only the new recovery brief with a retained prior version.",
+    "stopConditions": [
+      "Customer contact, publication, spending, credentials, application changes, or broad new market scope appears necessary.",
+      "The assigned Bifrost Nemotron route fails or falls back.",
+      "Primary sources cannot be checked within the bounded retrieval scope."
+    ]
+  },
+  {
+    "id": "P6R-PRODUCT",
+    "title": "Validate completion-first product implications",
+    "problem": "Recovered technical and market evidence must be mapped to the existing roadmap by the product-documentation role without creating new direction or scope.",
+    "targetClassification": "real-application",
+    "actionClass": "routine-local",
+    "owner": "gateway-owner",
+    "worker": "writer",
+    "workspace": "C:\\ATLAS\\org",
+    "role": "implementer",
+    "ownedPaths": ["docs/verification/phase6-recovery/product-roadmap-validation.md"],
+    "dependencies": ["P6R-MARKET", "P6R-ARCH"],
+    "acceptanceTests": [
+      "The existing completion roadmap is checked against recovered market and architecture findings.",
+      "No major product direction, customer fact, market size, paid service, or new application scope is invented or approved.",
+      "Mockup-first approval and the current prohibition on further application development remain explicit.",
+      "The product-validation artifact is nonempty and identifies remaining owner decisions."
+    ],
+    "requiredEvidence": ["productValidation"],
+    "rollback": "Preserve the existing roadmap and supersede only the new validation note with a retained prior version.",
+    "stopConditions": [
+      "A major product-direction decision, customer claim, paid service, publication, or implementation action is required.",
+      "Recovered evidence is insufficient for even a limited roadmap consistency verdict.",
+      "The assigned Bifrost Nemotron route fails or falls back."
+    ]
+  },
+  {
+    "id": "P6R-REVIEW",
+    "title": "Independently review recovered assessments",
+    "problem": "Architecture, market, and product recovery artifacts require independent evidence review before Pablo reports them as recovered.",
+    "targetClassification": "real-application",
+    "actionClass": "routine-local",
+    "owner": "gateway-owner",
+    "worker": "reviewer",
+    "workspace": "C:\\ATLAS\\org",
+    "role": "reviewer",
+    "ownedPaths": ["docs/verification/phase6-recovery/independent-assessment-review.md"],
+    "dependencies": ["P6R-ARCH", "P6R-MARKET", "P6R-PRODUCT"],
+    "acceptanceTests": [
+      "The reviewer independently checks recovered artifacts against their source evidence and the bounded acceptance criteria.",
+      "The review returns an explicit PASS or CHANGES_REQUESTED verdict with actionable findings and residual uncertainty.",
+      "Reviewed files and application sources remain unchanged and no unrun check is claimed as passed.",
+      "The review artifact is nonempty and records the exact reviewed paths."
+    ],
+    "requiredEvidence": ["independentReview"],
+    "rollback": "Preserve all reviewed artifacts and supersede only the new review with a retained prior version if scope correction is required.",
+    "stopConditions": [
+      "A correction would require the reviewer to edit implementation or assessment artifacts.",
+      "Credentials, runtime application commands, migrations, deployment, payment, publication, or Git mutation appear necessary.",
+      "The assigned Bifrost Nemotron route fails or falls back."
+    ]
+  },
+  {
+    "id": "P6R-REPORT",
+    "title": "Publish the local Phase 6 orchestration recovery report",
+    "problem": "The owner requires one authoritative local report covering live architecture, delegation, availability, integrations, persistent state, recovered findings, remaining work, and model reliability.",
+    "targetClassification": "atlas-local",
+    "actionClass": "routine-local",
+    "owner": "gateway-owner",
+    "worker": "pablo",
+    "workspace": "C:\\ATLAS\\org",
+    "role": "implementer",
+    "ownedPaths": ["docs/verification/PHASE-6-ORCHESTRATION-RECOVERY.md"],
+    "dependencies": ["P6R-AUDIT", "P6R-REVIEW"],
+    "acceptanceTests": [
+      "The report contains every owner-requested section and exact evidence paths.",
+      "Verified functionality is distinguished from configured but unused or historically verified functionality.",
+      "Recovered findings, remaining assessment limits, work-order counts, and model reliability problems are accurate.",
+      "The report is nonempty and no further application development or prohibited operation occurs."
+    ],
+    "requiredEvidence": ["recoveryReport"],
+    "rollback": "Supersede only the new report while retaining the prior version and all referenced evidence.",
+    "stopConditions": [
+      "Recovered work lacks required evidence or independent review.",
+      "A report claim would require unperformed runtime, device, production, credential, or deployment proof.",
+      "Any application development or external action is requested before this audit is complete."
+    ]
+  }
+]

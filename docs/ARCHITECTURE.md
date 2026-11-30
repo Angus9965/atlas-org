@@ -1,83 +1,162 @@
 # Project ATLAS — Integration Architecture
 
-## Diagram
+Updated 2026-11-28 after Phases 3.5–4.5 completed locally and Phase 5 reached
+PARTIAL with locally achievable work complete. Native file-symlink permissions,
+healthy external recovery media, and GitHub authentication remain blockers; no deployment occurred.
 
-```
+## Current architecture
+
+```text
                     ┌──────────────────────────────────────────────┐
-                    │  OWNER — vision, decisions, approvals         │
+                    │ OWNER — vision, decisions, approvals          │
                     └───────────────▲──────────────────────────────┘
-                                    │ dashboard / channel
+                                    │ sole owner interface
                     ┌───────────────┴───────────────┐
-                    │  OPENCLAW GATEWAY :18789       │  ORCHESTRATION
-                    │  agent "pablo" = Chief Orch.   │  (runtime, sessions,
-                    └───┬──────────┬──────────┬─────┘   delegation)
+                    │ PABLO / OPENCLAW :18789        │ ORCHESTRATION
+                    │ eight specialist roles         │ sessions and delegation
+                    └───┬──────────┬──────────┬─────┘
                         │          │          │
-              ┌─────────┘   ┌──────┴─────┐    └──────────┐
-              ▼             ▼            ▼               ▼
-        CODEX           OPENCODE      HERMES           ECC
-        primary eng.    secondary     MEMORY /         shared skills &
-        (via OpenClaw   engineering   LEARNING         workflows
-        codex ext.      + independent                  (Phase 4, not
-        app-servers)    code review                    installed yet)
-              │             │            │               │
-              └──────┬──────┘            │               │
-                     ▼                   │               │
-              GITHUB — code, issues, PRs, Actions CI     │
-                     │                                   │
-        ┌────────────┴────────────┐                      │
-        ▼                         ▼                      │
-   BIFROST (Docker, :80 → 8082)   DOCKER (infra, staging)│
-        │  routes to NVIDIA NIM                            │
-        ▼                                                  │
-   OLLAMA (:11434) — local fallback inference              │
-                                                           │
-        Source of truth for lessons/skills: HERMES ────────┘
+              ┌─────────┘   ┌──────┴─────┐    └──────────────┐
+              ▼             ▼            ▼                   ▼
+          CODEX         OPENCODE      HERMES               ECC 2.2.3
+          primary eng.  independent   memory, Kanban,      selective skills
+          native CLI +  review /      verified lessons     + Memory Vault
+          supervised    secondary     and local skills     exchange only
+          OpenClaw      engineering
+          extension
+              │             │            │                   │
+              └──────┬──────┘            │                   │
+                     ▼                   ▼                   │
+              LOCAL GIT / GITHUB TOOLING / WORKFLOW LIBRARY   │
+              branches + disjoint worktrees + ownership gates │
+              local CI + actionlint + security/dependency     │
+              GitHub remotes/hosted CI: login blocked          │
+                     │                                        │
+              ┌──────┴────────┐                               │
+              ▼               ▼                               │
+        BIFROST (Docker)   OLLAMA (:11434)                    │
+        sole cloud router  one bounded local model            │
+        NVIDIA + current OpenAI upstream for Codex             │
+                                                              │
+        KNOWLEDGE GOVERNANCE                                   │
+        sessions = evidence | ECC = unreviewed handoff ────────┘
+        Hermes verified lessons/skills = curated operational knowledge
+        C:\ATLAS\org = authoritative architecture, policy, decisions
 ```
 
-## Ownership (single source of truth per concern)
+## Single source of truth per concern
 
-| Concern | Owner | Notes |
+| Concern | Authority | Notes |
 |---|---|---|
-| Orchestration, delegation, owner communication | **OpenClaw** + agent `pablo` | Gateway on `ws://127.0.0.1:18789` |
-| Primary engineering | **Codex** (via OpenClaw codex extension app-servers + standalone CLI) | |
-| Secondary engineering + independent review | **OpenCode** | Never both editing the same branch |
-| Memory, verified lessons, skills | **Hermes** (`state.db`, `memories/`, `skills/`) | org `knowledge/` is an index only |
-| Code, issues, PRs, CI | **GitHub** (not yet configured) | Hermes kanban is a local mirror until GitHub auth is verified |
-| Docs, decisions, agent definitions | **this repository** | |
-| Model routing | **Bifrost** (`http://127.0.0.1/v1`) | Only router; every harness points here |
-| Local inference fallback | **Ollama** (`:11434`) | Never a second router |
-| Infra / staging | **Docker** | |
-| Shared skills / workflows (Phase 4) | **ECC** selective imports → synced into Hermes skills + org `skills/` | One canonical copy in Hermes; mirrors read-only |
+| Orchestration and owner communication | OpenClaw + `pablo` | Eight existing roles; no competing orchestrator |
+| Primary implementation | Codex native CLI and supervised OpenClaw Codex Sessions | Same-thread restart and real implementation verified; ordinary official-OpenAI runtime lane untested |
+| Independent review / secondary engineering | OpenCode 2.4.1 | Separate context and read-only preservation checks |
+| Local task state | Hermes `kanban.db` | Until GitHub authentication/remotes are explicitly approved |
+| Raw sessions and tool traces | originating harness store | Evidence only; never automatic truth |
+| Verified lessons and reusable procedures | Hermes `memories/verified/` and approved skills | Independent proof required before promotion |
+| Cross-harness handoffs | project ECC Memory Vault | Create-only, active but **unreviewed** Markdown |
+| Architecture, decisions, agent definitions, reports | `C:\ATLAS\org` | Local repository; application code remains separate |
+| Cloud model routing | Bifrost | Existing auth/provider configuration preserved except documented drift |
+| Routine local inference | Ollama | One local model at a time; not a second gateway |
+| Selected skills and memory exchange | reviewed ECC checkout | No global ECC hooks/plugins/orchestration |
+| Product research and scoring | `C:\ATLAS\org\research` + `product_ops.py` | Current cited sources; facts, inference, and unknowns separated |
+| Product requirements and release scope | `C:\ATLAS\org\pm` | Owner approval still required for production and major direction |
+| Design system and prototype evidence | `C:\ATLAS\org\design` + isolated prototype | Independent review passed; physical-device accessibility untested |
+| Pablo decisions and work orders | `tools/atlas_orchestration.py` + protected JSON state | ATLAS/synthetic auto-allow; real/non-routine approval; frozen deny |
+| Application delivery state | `tools/atlas_delivery.py` + protected JSON state | Evidence hashes gate all ten resumable stages |
+| Encrypted backup/recovery | `tools/atlas_backup.py` + age v1.3.2 | Identity on protected NTFS; removable media receives ciphertext only |
 
-## Endpoints and versions (verified 2026-11-22)
+## Development architecture
 
-| Component | Endpoint / location | Version |
-|---|---|---|
-| OpenClaw gateway | `ws://127.0.0.1:18789`, dashboard `http://127.0.0.1:18789/` | 2026.11.6 |
-| Bifrost gateway | `http://127.0.0.1/v1` (Docker `bifrost-model-router-gateway`, 80→8082) | image `applyinnovations/bifrost-model-router:main` |
-| Bifrost core | Docker `bifrost-model-router-core`, internal :8080 (not published to host) | same image |
-| Ollama | `http://127.0.0.1:11434` | 0.40.17 |
-| Hermes | `C:\Users\Angus\AppData\Local\hermes\` | 0.23.3 |
-| Codex CLI | npm global | 0.169.0 |
-| OpenCode | npm global | 2.3.2 |
-| Open WebUI | `http://localhost:3000` | docker `open-webui:main` |
+- Application repositories live under `C:\ATLAS\apps` when supplied; disposable
+  proofs live under `C:\ATLAS\workspaces`.
+- `atlas_worktrees.py` requires unique branches/worktrees and disjoint owned
+  paths. At most two implementation workers plus one independent tester/reviewer
+  run concurrently; one integration writer operates at a time.
+- Every worker diff is independently reviewed before sequential integration.
+  Negative ownership tests are mandatory for the tooling itself.
+- `atlas_ci.py` is the full ATLAS organization gate: unit discovery, AST parsing,
+  reusable workflow/actionlint checks, count-only secret scanning, and read-only
+  Git whitespace checks with preserved step evidence. `local_ci.py` separately runs
+  application tests, builds, Twine, Bandit, pip-audit, and secret scanning in isolated
+  environments. Hosted Actions are not claimed.
+- `application_onboarding.py` provides read-only inventory, risks, and roadmap;
+  feature/bug cycles use regression evidence and independent review.
+- FieldVault is frozen and outside the active assignment. Both worktrees and all
+  uncommitted integration changes are preserved; no application development,
+  migration, testing, dependency/configuration change, or release work is allowed.
+- Generic onboarding and application-delivery tests use only
+  `C:\ATLAS\workspaces\atlas-synthetic-onboarding`, a new disposable fixture with
+  no user data or production credentials. ATLAS itself is the development target.
+- `atlas_delivery.py` gates `understand → research → prioritize → design →
+  implement → test → review → integrate → release → learn` with nonempty evidence
+  files, SHA-256 hashes, dependency ordering, and resumable blocked state.
+- `atlas_orchestration.py` validates persistent work orders, policy decisions,
+  dependencies, worker limits, disjoint owned paths, evidence hashes, and passed
+  acceptance tests. It never executes work or grants owner approval by itself.
+- `workflows/ATLAS-CONTINUOUS-DELIVERY.md` defines the ten gates and full local
+  ATLAS/synthetic CI contract; `workflows/APPLICATION-ONBOARDING.md` defines the
+  read-only audit and bounded work-order handoff.
+- Frozen FieldVault experiments are historical evidence only and carry no final
+  application correctness, native-device, migration, or release claim. Synthetic
+  checks prove ATLAS workflow behavior, not production application quality.
+- Daily full backups are local-first. External media is an additional encrypted
+  copy, never the sole authority; the warning-flagged Lexar full copy is blocked.
 
-## Model routing policy
+## Knowledge lifecycle
 
-- Orchestration and heavy engineering: strong cloud models through Bifrost
-  (currently `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`).
-- Routine/cheap work: local Ollama models ≤9B (RTX 2070 SUPER has 8 GB VRAM;
-  14B and larger spill to system RAM and run slowly).
-- **Never** send a simple task to the most expensive model.
-- Verified live on 2026-11-22: `nemotron-3.5-lightning-30b-a3b` and
-  `moonshotai/kimi-k3.1-pro` both returned HTTP 200 through Bifrost.
+1. Preserve the problem, failed approaches, and raw session evidence.
+2. Establish root cause and independently verify the smallest correction.
+3. Use ECC only for explicit unreviewed handoff between harnesses.
+4. Curate the verified lesson in Hermes, with evidence links and current-state
+   checks. Reuse an existing skill where possible; new skills require review.
+5. Update governed org documentation for authoritative policy or architecture.
+6. Never allow ECC, Hermes, or another harness to overwrite another store's
+   authoritative artifact.
 
-## Conflict-avoidance rules
+## Current runtimes and integrations
 
-1. Exactly one task tracker (GitHub Issues once configured; Hermes kanban until then).
-2. Exactly one memory store (Hermes).
-3. Exactly one model gateway (Bifrost).
-4. Exactly one documentation repository (this repo).
-5. Parallel engineering only on separate git branches/worktrees under
-   `C:\ATLAS\workspaces\`; never two agents editing the same branch.
-6. No production deployment, external publishing, or spend without owner approval.
+| Component | Version / state |
+|---|---|
+| OpenClaw | 2026.11.6; Gateway healthy, eight specialist roles |
+| Codex | 0.169.0; native CLI and supervised extension verified |
+| OpenCode | 2.4.1; independent review and learning retrieval verified |
+| Hermes | 0.23.3; Kanban, native skills, verified learning |
+| ECC | 2.2.3 pinned commit `c05b2d6614f62f6db0047669aa4eefb223d478f9` |
+| GitHub CLI | 2.105.0 local official install; no authenticated host |
+| actionlint | 1.7.12 local official install |
+| Git | 2.54.0; local branches/worktrees and disposable commits only |
+| Bifrost | Docker gateway/core running; NVIDIA and OpenAI upstream evidence |
+| Ollama | 0.40.17; qwen3.5:9b preferred bounded local route |
+| Docker | 29.9.3; Bifrost and Open WebUI running |
+| AirLLM | Offline: `127.0.0.1:8001` remains closed |
+
+## Model and concurrency policy
+
+- OpenClaw specialists: configured Bifrost/NVIDIA Nemotron route.
+- Codex native/supervised extension: configured `gpt-6-luna` through Bifrost,
+  currently using the OpenAI upstream. This is observed current state, not a
+  Phase 3 routing replacement.
+- OpenCode: Bifrost/NVIDIA Mistral Large for independent review.
+- Hermes: Bifrost/NVIDIA MiniMax for memory, learning, and coordination.
+- Routine local tasks: Ollama `qwen3.5:9b`; avoid parallel or 14B+ local models
+  on 8 GB VRAM.
+- Two implementation workers plus one reviewer/test worker maximum; one local
+  model and one integration writer maximum.
+- Use `tools/bifrost_usage.py` for sanitized tokens, latency, retries, fallback,
+  and reported-cost analysis. Zero cost fields do not prove free usage.
+
+## Approval and conflict rules
+
+1. Exactly one active task tracker, model gateway, verified-lesson authority, and
+   documentation authority.
+2. One writer per branch/worktree and one integration writer at a time.
+3. No external repositories/remotes/pushes, hosted changes, production
+   deployments, public communication, spending, credential rotation, or
+   destructive operations without explicit owner approval.
+4. Do not remove the additional direct-NVIDIA provider env ref without owner
+   review; the original three ATLAS store SecretRefs remain intact and Phase 3
+   added no SecretRefs.
+5. Do not restore the removed Bifrost request-auth override or scrub shared auth
+   profiles. Preserve working authentication and all protected recovery points.
+6. Phase 4 monitoring/marketing/customer acquisition is not started.

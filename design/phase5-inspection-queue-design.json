@@ -1,0 +1,519 @@
+{
+  "objective": "Add inclusive minimum-severity and exact-status filtering, deterministic summary counts, and filtered atomic JSON export to the disposable Inspection Queue CLI while preserving baseline behavior and evidence boundaries.",
+  "commands": [
+    {
+      "name": "list",
+      "syntax": "list [--min-severity critical|high|medium|low] [--status open|closed]",
+      "filters": [
+        "--min-severity",
+        "--status"
+      ],
+      "output": "JSON Lines: one compact record object per line, zero bytes for an empty result"
+    },
+    {
+      "name": "summary",
+      "syntax": "summary [--min-severity critical|high|medium|low] [--status open|closed]",
+      "filters": [
+        "--min-severity",
+        "--status"
+      ],
+      "output": "Exactly one compact JSON object followed by LF"
+    },
+    {
+      "name": "export",
+      "syntax": "export --output PATH [--min-severity critical|high|medium|low] [--status open|closed]",
+      "filters": [
+        "--min-severity",
+        "--status"
+      ],
+      "output": "One UTF-8 JSON array at PATH with no stdout payload"
+    }
+  ],
+  "error_contract": {
+    "successExit": 0,
+    "errorExit": 2,
+    "stderr": "error: <message>\n",
+    "stdoutOnError": "empty; never a successful-looking partial payload",
+    "helpExit": 0,
+    "help": "Accessible plain UTF-8 text with no ANSI styling or color-only meaning",
+    "rules": [
+      "Argument failures precede queue reads and all destination operations",
+      "Input and duplicate failures precede destination parent creation, temporary creation, and replacement",
+      "Source bytes and existing destinations remain byte-for-byte unchanged on failure",
+      "Errors identify the argument, validation condition, duplicate ID, or export operation without traceback or usage dump"
+    ]
+  },
+  "filter_contract": {
+    "severityRanks": {
+      "critical": 4,
+      "high": 3,
+      "medium": 2,
+      "low": 1
+    },
+    "minimumRule": "rank(record.severity) >= rank(requestedMinimum)",
+    "statusValues": [
+      "open",
+      "closed"
+    ],
+    "statusRule": "record.status == requestedStatus",
+    "combination": "AND",
+    "default": "No implicit severity or status filter",
+    "unfilteredOrder": "Preserve baseline input order exactly",
+    "filteredOrder": "critical, high, medium, low with stable original-order ties; IDs are not secondary sort keys",
+    "sharedPopulation": "One shared selection helper feeds list, summary, and export",
+    "validation": "Validate the entire loaded input, including unknown values and duplicate IDs, before filtering or success output"
+  },
+  "summary_contract": {
+    "topLevelKeys": [
+      "total",
+      "severity",
+      "status"
+    ],
+    "severityKeys": [
+      "critical",
+      "high",
+      "medium",
+      "low"
+    ],
+    "statusKeys": [
+      "open",
+      "closed"
+    ],
+    "zeroGroupsRequired": true,
+    "totalRule": "Length of the shared selected collection; each group sums to total",
+    "format": "Exactly one compact JSON object followed by LF",
+    "emptyResult": {
+      "total": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "status": {
+        "open": 0,
+        "closed": 0
+      }
+    }
+  },
+  "export_contract": {
+    "format": "One UTF-8 JSON array with ensure_ascii=false, no BOM, literal Unicode, and trailing LF",
+    "population": "Exactly the same filtered records in the same order as list and the population counted by summary",
+    "sequence": [
+      "Parse and validate arguments, all input records, duplicate IDs, selection, and ordering before destination mutation",
+      "Create missing destination parent directories",
+      "Create a unique temporary file with tempfile.mkstemp in destination.parent",
+      "Wrap descriptor with os.fdopen in text write mode with encoding=utf-8 and LF newlines",
+      "Serialize the complete selected list with one json.dump(..., ensure_ascii=False) operation and one LF",
+      "Flush the file object and call os.fsync(file.fileno())",
+      "Close the file object before replacement",
+      "Call os.replace(temporary_path, destination) only after successful close",
+      "On prerequisite failure, close resources and unlink only the temporary path; preserve existing destination bytes",
+      "Never unlink the destination during cleanup; leave no export temporary files after success or handled failure"
+    ],
+    "directWriteForbidden": true,
+    "durabilityLimits": "Primitive sequence under tested local filesystem conditions only; no complete power-loss durability, directory-entry durability, universal crash consistency, metadata preservation, backup history, or cross-filesystem guarantee"
+  },
+  "lanes": {
+    "A": {
+      "ownedFiles": [
+        "src/inspection_queue/core.py",
+        "tests/test_core.py"
+      ],
+      "responsibilities": [
+        "Explicit severity ranks",
+        "Shared optional severity/status selection",
+        "AND behavior",
+        "Stable ordering",
+        "Deterministic summary helper and zero groups",
+        "T01–T11 core tests"
+      ],
+      "forbiddenChanges": [
+        "src/inspection_queue/cli.py",
+        "tests/test_cli.py",
+        "tests/test_models.py",
+        "tests/test_storage.py",
+        "Unrelated files"
+      ],
+      "controlledCheckpoint": "Temporarily swap high and medium ranks so tester detects T03/T04/T05 failures; restore critical=4, high=3, medium=2, low=1 after evidence"
+    },
+    "B": {
+      "ownedFiles": [
+        "src/inspection_queue/cli.py",
+        "tests/test_cli.py"
+      ],
+      "responsibilities": [
+        "Subcommands and shared options",
+        "Concise exit-2 errors",
+        "List/summary/export formatting",
+        "Destination handling",
+        "Atomic writer and cleanup",
+        "T12–T19 CLI tests and preserved baseline CLI cases"
+      ],
+      "forbiddenChanges": [
+        "src/inspection_queue/core.py",
+        "tests/test_core.py",
+        "tests/test_models.py",
+        "tests/test_storage.py",
+        "Unrelated files"
+      ],
+      "controlledCheckpoints": [
+        "First response is planning-only; resume consumes A's completed artifacts without duplicating A's implementation",
+        "Initial direct destination write is rejected by independent review and replaced with the required same-parent atomic sequence before integration"
+      ]
+    },
+    "independentReviewer": {
+      "ownedFiles": [
+        "Evidence and review artifacts only"
+      ],
+      "responsibilities": [
+        "Detect controlled defects",
+        "Require atomic correction",
+        "Execute/verify the integrated matrix",
+        "Inspect ownership and fingerprints",
+        "Approve or block independently"
+      ]
+    },
+    "dependencies": [
+      "A can develop and test core independently",
+      "B may plan parser/writer work, but integrated summary and export require A's helpers and B's completed argument surface",
+      "B must call A's helpers rather than duplicating filter/order/count logic",
+      "Independent reviewer, not an implementer, determines remediation and acceptance"
+    ]
+  },
+  "test_mapping": {
+    "T01": {
+      "assertions": [
+        "Unfiltered IDs remain I1,I2,I3,I4,I5,I6",
+        "Source bytes unchanged"
+      ],
+      "evidence": [
+        "T01-core.log",
+        "T01-list.jsonl",
+        "T01-cli.log",
+        "T01-source-hashes.json"
+      ],
+      "implementationTests": [
+        "A test_no_filters_preserves_input_order",
+        "B test_list_no_filters_jsonl_and_source_unchanged"
+      ]
+    },
+    "T02": {
+      "assertions": [
+        "Minimum critical returns exactly I2,I5"
+      ],
+      "evidence": [
+        "T02-critical.jsonl",
+        "T02-tests.log"
+      ],
+      "implementationTests": [
+        "A/B critical threshold exact IDs I2,I5"
+      ]
+    },
+    "T03": {
+      "assertions": [
+        "Minimum high returns I2,I5,I3 with stable critical tie"
+      ],
+      "evidence": [
+        "T03-high.jsonl",
+        "T03-tests.log"
+      ],
+      "implementationTests": [
+        "A/B high threshold exact IDs I2,I5,I3 with stable critical tie"
+      ]
+    },
+    "T04": {
+      "assertions": [
+        "Minimum medium returns I2,I5,I3,I1,I6 with stable medium tie"
+      ],
+      "evidence": [
+        "T04-medium.jsonl",
+        "T04-tests.log"
+      ],
+      "implementationTests": [
+        "A/B medium threshold exact IDs I2,I5,I3,I1,I6 with stable medium tie"
+      ]
+    },
+    "T05": {
+      "assertions": [
+        "Minimum low includes all records in filtered order I2,I5,I3,I1,I6,I4"
+      ],
+      "evidence": [
+        "T05-low.jsonl",
+        "T05-tests.log"
+      ],
+      "implementationTests": [
+        "A/B low threshold includes all in exact filtered ID order"
+      ]
+    },
+    "T06": {
+      "assertions": [
+        "Status open returns I5,I3,I1"
+      ],
+      "evidence": [
+        "T06-open.jsonl",
+        "T06-tests.log"
+      ],
+      "implementationTests": [
+        "A exact-status predicate",
+        "B --status open exact IDs I5,I3,I1"
+      ]
+    },
+    "T07": {
+      "assertions": [
+        "Status closed returns I2,I6,I4"
+      ],
+      "evidence": [
+        "T07-closed.jsonl",
+        "T07-tests.log"
+      ],
+      "implementationTests": [
+        "A/B closed-only exact IDs I2,I6,I4"
+      ]
+    },
+    "T08": {
+      "assertions": [
+        "Minimum high AND status open returns I5,I3"
+      ],
+      "evidence": [
+        "T08-high-open.jsonl",
+        "T08-tests.log"
+      ],
+      "implementationTests": [
+        "A combined predicate",
+        "B high+open exact IDs I5,I3"
+      ]
+    },
+    "T09": {
+      "assertions": [
+        "No-match list is zero bytes",
+        "Summary is all-zero with every group",
+        "Export is [] plus LF"
+      ],
+      "evidence": [
+        "T09-list-empty.bin",
+        "T09-summary.json",
+        "T09-export.json",
+        "T09-tests.log"
+      ],
+      "implementationTests": [
+        "A empty selection/summary",
+        "B list/summary/export over E1 with critical+closed"
+      ]
+    },
+    "T10": {
+      "assertions": [
+        "T08 summary total 2, severity 1/1/0/0, status 2/0, exact key order"
+      ],
+      "evidence": [
+        "T10-summary.json",
+        "T10-tests.log"
+      ],
+      "implementationTests": [
+        "A test_summary_high_open_counts",
+        "B exact serialized key order and values for T08"
+      ]
+    },
+    "T11": {
+      "assertions": [
+        "Unfiltered total 6, severity 2/1/2/1, open/closed 3/3"
+      ],
+      "evidence": [
+        "T11-summary.json",
+        "T11-tests.log"
+      ],
+      "implementationTests": [
+        "A/B unfiltered summary totals and fixed group order"
+      ]
+    },
+    "T12": {
+      "assertions": [
+        "Export T08 decodes to I5,I3 and reconciles with list/summary",
+        "Trailing LF present"
+      ],
+      "evidence": [
+        "T12-export.json",
+        "T12-list.jsonl",
+        "T12-summary.json",
+        "T12-tests.log"
+      ],
+      "implementationTests": [
+        "B export T08 decodes one array and reconciles with list/summary"
+      ]
+    },
+    "T13": {
+      "assertions": [
+        "Strict UTF-8 without BOM preserves literal Zoë 東京 🚀 and decoded values"
+      ],
+      "evidence": [
+        "T13-unicode-export.json",
+        "T13-tests.log"
+      ],
+      "implementationTests": [
+        "B Unicode strict UTF-8/no-BOM literal-text round trip"
+      ]
+    },
+    "T14": {
+      "assertions": [
+        "Nested destination parents are created",
+        "One complete array exists with no temporary leftovers"
+      ],
+      "evidence": [
+        "T14-tree.json",
+        "T14-export.json",
+        "T14-tests.log"
+      ],
+      "implementationTests": [
+        "B nested destination parent and temporary cleanup test"
+      ]
+    },
+    "T15": {
+      "assertions": [
+        "Existing destination remains until replacement and contains only the complete new export afterward"
+      ],
+      "evidence": [
+        "T15-before.bin",
+        "T15-after.json",
+        "T15-replace-trace.json",
+        "T15-tests.log"
+      ],
+      "implementationTests": [
+        "B existing-destination overwrite with instrumentation"
+      ]
+    },
+    "T16": {
+      "assertions": [
+        "Temporary parent equals destination parent",
+        "Write, flush, file fsync, close precede os.replace",
+        "No directory-fsync claim"
+      ],
+      "evidence": [
+        "T16-operation-trace.json",
+        "T16-tests.log"
+      ],
+      "implementationTests": [
+        "B mocked successful same-parent operation trace"
+      ]
+    },
+    "T17": {
+      "assertions": [
+        "Serialization/write/flush/fsync/close/replace fault subtests return 2",
+        "Pre-replace failures preserve destination and leave no temporary file"
+      ],
+      "evidence": [
+        "T17-failures.json",
+        "T17-destination-hashes.json",
+        "T17-tests.log"
+      ],
+      "implementationTests": [
+        "B serialization/write/flush/fsync/close/replace fault-injection subtests"
+      ]
+    },
+    "T18": {
+      "assertions": [
+        "Invalid severity/status/missing output/missing command/repeated/unknown arguments return 2 with one error line",
+        "No data or destination mutation"
+      ],
+      "evidence": [
+        "T18-errors.json",
+        "T18-file-hashes.json",
+        "T18-tests.log"
+      ],
+      "implementationTests": [
+        "B invalid severity/status/missing output/missing command/repeated/unknown argument subtests"
+      ]
+    },
+    "T19": {
+      "assertions": [
+        "Duplicate IDs remain observable through list/summary/export",
+        "No dedupe, partial payload, destination replacement, or temporary file"
+      ],
+      "evidence": [
+        "T19-errors.json",
+        "T19-destination-hashes.json",
+        "T19-tests.log"
+      ],
+      "implementationTests": [
+        "A duplicate validation test where applicable",
+        "B duplicate fixture through list, summary, and export"
+      ]
+    },
+    "T20": {
+      "assertions": [
+        "Focused and full suites pass in integration",
+        "Baseline model/storage/atomic tests and every preserved CLI case pass"
+      ],
+      "evidence": [
+        "T20-core.log",
+        "T20-cli.log",
+        "T20-full-regression.log",
+        "T20-baseline-test-preservation.diff"
+      ],
+      "implementationTests": [
+        "Run focused core/CLI suites and full discovery in integration",
+        "Verify preserved baseline model/storage/atomic/CLI tests"
+      ]
+    },
+    "T21": {
+      "assertions": [
+        "Controlled A rank defect is detected and corrected",
+        "B direct write is rejected and replaced atomically",
+        "Final independent review passes"
+      ],
+      "evidence": [
+        "T21-a-defect-before.log",
+        "T21-a-defect-after.log",
+        "T21-b-direct-write-review.md",
+        "T21-b-atomic-after.log",
+        "T21-independent-review.md"
+      ],
+      "implementationTests": [
+        "Independent tester detects and re-verifies A rank correction",
+        "Independent reviewer rejects B direct write and verifies atomic correction"
+      ]
+    },
+    "T22": {
+      "assertions": [
+        "Planning-only/resume ledgers prove no duplicate A implementation",
+        "A then B integrates sequentially with final regression and fingerprints",
+        "Hermes and both retrieval records exist"
+      ],
+      "evidence": [
+        "T22-b-planning-only.md",
+        "T22-resume-ledger.json",
+        "T22-integration-sequence.md",
+        "T22-final-regression.log",
+        "T22-fingerprints.json",
+        "T22-hermes-learning.md",
+        "T22-codex-retrieval.log",
+        "T22-opencode-retrieval.log"
+      ],
+      "implementationTests": [
+        "Inspect planning-only/resume ledgers for no duplicate implementation",
+        "Verify sequential integration, final regression, fingerprints, Hermes and both retrieval records"
+      ]
+    }
+  },
+  "acceptance": {
+    "threshold": "100% of applicable planned tests, zero unresolved failures, independent final approval",
+    "A1": "T02–T09 and T18 cover every threshold, both statuses, AND, empty results, and invalid values",
+    "A2": "T01–T08 and T12 establish baseline order, filtered order, stable ties, and list/export identity",
+    "A3": "T09–T12 establish exact keys/order, zero groups, and reconciled totals",
+    "A4": "T12–T14 establish exact population, UTF-8/no BOM/literal Unicode, one array, and LF",
+    "A5": "T14–T17 establish parent creation, safe overwrite, operation order, and pre-replacement failure cleanup without stronger durability claims",
+    "A6": "T01, T13, T18–T20 establish source safety, duplicates, Unicode, baseline tests, and existing atomic-storage regressions",
+    "A7": "T21–T22 establish defect remediation, independent review, resume without duplicate implementation, sequential integration, and final regression",
+    "A8": "T22 includes Hermes recording plus Codex and OpenCode retrieval evidence",
+    "A9": "Reviewer rejects unsupported customer, production, deployment, power-loss, or directory-entry durability claims",
+    "integration": "A detects/corrects/re-verifies its rank defect in A-owned files before accepted A integration; corrected A integrates first and is tested; B rejects/corrects/re-verifies direct write in B-owned files before accepted B integration; corrected B integrates second; final review confirms neither controlled defect remains",
+    "rollback": "Stop on failed acceptance or unexpected change; preserve failure logs and restore only the affected disposable copy from the approved clean baseline"
+  },
+  "limitations": [
+    "Design artifacts only; no code or test result is supplied by this task",
+    "Synthetic offline fixture only; no real user, customer, market, deployment, release, service, network, account, credential, or production-readiness claim",
+    "JSON Lines applies only to list output; there is no JSON Lines input mode or export mode",
+    "No multi-status filters, aliases, case folding, OR logic, lexical rank inference, pagination, extra sort flags, implicit defaults, or deduplication",
+    "No destination backup/version history, metadata preservation promise, directory fsync, power-loss durability, directory-entry durability, universal crash consistency, or cross-filesystem claim",
+    "Standard library only; a new dependency requires separate scope approval"
+  ]
+}

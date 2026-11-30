@@ -1,0 +1,1 @@
+"""Synthetic Inspection Queue tests."""

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "successfulOutcomes": {
+    "architecture": {
+      "runId": "f411fe72-72a8-4b0d-8ffd-312930a95f45",
+      "sessionKey": "agent:coder:subagent:ebbd7174-1890-478b-a9c0-5050697f0a7c",
+      "status": "done",
+      "artifact": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\architecture-validation.md",
+      "priorAttempts": [
+        "5cfdcead-2a8e-4dfe-851c-ad292d9cd8cb",
+        "509d81a0-ae3f-41d1-aa76-15d4cb38e92b"
+      ]
+    },
+    "market": {
+      "researchSessionKey": "agent:researcher:subagent:91769569-a2d2-46ad-b08b-87868145a5d5",
+      "sourceRetrieval": "All four official URLs retrieved; S1/S2 readable, S3 raw HTML, S4 claim-level evidence limited",
+      "artifactWriteAttempts": [
+        "b06d3fb1-dfcb-412f-91fc-d9c75ba6f9fe",
+        "815dd73d-7bec-458c-b61d-e6f3c43061b7",
+        "f2d71ee1-547a-48b7-a97e-e6ce5bd58e1d"
+      ],
+      "artifact": "C:\\ATLAS\\org\\research\\phase6-clearcoat-market-recovery.md",
+      "integration": "Pablo serialized a bounded recovery note from preserved original research and Researcher evidence; no new retrieval or specialist approval was claimed."
+    },
+    "product": {
+      "initialRunId": "0d692637-745c-4554-8589-115311865b83",
+      "successfulNoToolRunId": "291cef1b-3e74-464b-affe-ed903971ce3e",
+      "sessionKey": "agent:writer:subagent:ef270c64-4b01-4b41-8708-10b1575a4ba5",
+      "status": "done",
+      "artifact": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\product-roadmap-validation.md",
+      "integration": "Pablo serialized Writer's returned verdict with provenance."
+    },
+    "independentReview": {
+      "runId": "3ba31d26-550f-4b7e-8c07-614cdb4330a4",
+      "sessionKey": "agent:reviewer:subagent:5309fb82-0adc-4aed-9ba9-cab1f4498495",
+      "status": "done",
+      "verdict": "PASS",
+      "blockingFindings": 0,
+      "artifact": "C:\\ATLAS\\org\\docs\\verification\\phase6-recovery\\independent-assessment-review.md",
+      "integration": "Pablo serialized Reviewer's returned verdict with provenance."
+    }
+  },
+  "model": {
+    "requested": "bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "provider": "bifrost-router",
+    "runtimeAuthoredNotice": "Model route changed: bifrost-router/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b → bifrost-router/private/nvidia/nemotron-3.5-super-120b-a12b."
+  },
+  "openCodeUsedForRecoveryExecution": false,
+  "newAgentsCreated": 0,
+  "newVisibleSessionsCreated": 0
+}

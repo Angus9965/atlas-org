@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-11-29T23:07:54.474597+00:00",
+  "windowStart": "2026-11-26T23:07:54.474597+00:00",
+  "applications": {
+    "ATLAS-OpenClaw": {
+      "requestCount": 2,
+      "statusCounts": {
+        "success": 2
+      },
+      "modelCounts": {
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": 2
+      },
+      "upstreamProviderCounts": {
+        "nvidia": 2
+      },
+      "promptTokens": 44058,
+      "completionTokens": 954,
+      "totalTokens": 45012,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 916,
+      "reportedCost": 0.0,
+      "costFieldPresent": true,
+      "retryCount": 0,
+      "fallbackCount": 0,
+      "meanLatencyMs": 4717.7,
+      "inspection": {
+        "recordsScanned": 100,
+        "pagesScanned": 1,
+        "inferenceRecordsAnalyzed": 100,
+        "limitPerApplication": 100,
+        "completeForWindow": false
+      }
+    },
+    "ATLAS-Hermes": {
+      "requestCount": 100,
+      "statusCounts": {
+        "success": 77,
+        "error": 23
+      },
+      "modelCounts": {
+        "minimaxai/minimax-m3.1-flash": 100
+      },
+      "upstreamProviderCounts": {
+        "nvidia": 100
+      },
+      "promptTokens": 28486670,
+      "completionTokens": 43558,
+      "totalTokens": 28530228,
+      "cachedPromptTokens": 27773281,
+      "reasoningTokens": 13027,
+      "reportedCost": 0.0,
+      "costFieldPresent": false,
+      "retryCount": 0,
+      "fallbackCount": 0,
+      "meanLatencyMs": 18429.57,
+      "inspection": {
+        "recordsScanned": 200,
+        "pagesScanned": 2,
+        "inferenceRecordsAnalyzed": 100,
+        "limitPerApplication": 100,
+        "completeForWindow": false
+      }
+    },
+    "Local Codex Router": {
+      "requestCount": 100,
+      "statusCounts": {
+        "error": 44,
+        "success": 55,
+        "cancelled": 1
+      },
+      "modelCounts": {
+        "gpt-6.1-terra": 4,
+        "mistralai/mistral-large-4-1t-a52b": 27,
+        "gpt-6-luna": 7,
+        "deepseek-ai/deepseek-v4.1-flash": 6,
+        "moonshotai/kimi-k3.1-pro": 29,
+        "minimaxai/minimax-m3.1-flash": 27
+      },
+      "upstreamProviderCounts": {
+        "openai": 11,
+        "nvidia": 89
+      },
+      "promptTokens": 1969742,
+      "completionTokens": 42636,
+      "totalTokens": 2012378,
+      "cachedPromptTokens": 1461956,
+      "reasoningTokens": 25854,
+      "reportedCost": 0.01577052,
+      "costFieldPresent": false,
+      "retryCount": 0,
+      "fallbackCount": 27,
+      "meanLatencyMs": 54698.55,
+      "inspection": {
+        "recordsScanned": 200,
+        "pagesScanned": 2,
+        "inferenceRecordsAnalyzed": 100,
+        "limitPerApplication": 100,
+        "completeForWindow": false
+      }
+    }
+  },
+  "limitations": [
+    "Up to 100 inference records per application are analyzed with pagination; completeForWindow identifies possible truncation.",
+    "reportedCost is the sum of Bifrost cost fields, not an invoice or proof of free usage.",
+    "No prompts, responses, request bodies, credential values, or raw logs are exported."
+  ]
+}

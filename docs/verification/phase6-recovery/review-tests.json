@@ -1,0 +1,6 @@
+{
+  "The reviewer independently checks recovered artifacts against their source evidence and the bounded acceptance criteria.": true,
+  "The review returns an explicit PASS or CHANGES_REQUESTED verdict with actionable findings and residual uncertainty.": true,
+  "Reviewed files and application sources remain unchanged and no unrun check is claimed as passed.": true,
+  "The review artifact is nonempty and records the exact reviewed paths.": true
+}
