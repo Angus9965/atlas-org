@@ -174,3 +174,9 @@ M1 implements only storage, domain services, migration, integrity/recovery, and 
 M2 extends the M1 SQLite store with transactional claiming, bounded leases, worker-only heartbeats, linked retries, idempotent cancellation, and stale-run recovery. Schema migration 002 adds lease expiry, claim identity, retry lineage, cancellation reason, and attempt limits with immutable migration checksums. Claiming is restricted to existing specialists performing disposable synthetic work; all M1 policy, dependency, ownership, role, evidence, and approval invariants remain enforced.
 
 M2 records administrative run coordination only. It does not dispatch workers, activate teams, select fallback providers, or implement an owner dashboard. The protected database remains `C:\ATLAS\state\atlas-control-plane.db`; legacy JSON remains read-only and original attempts are never overwritten.
+
+## ATLAS 2.0 M3 read-only owner dashboard
+
+M3 adds a localhost-only dashboard over live work orders, runs, leases, heartbeats, retries, cancellations, recoveries, and per-specialist status. SQLite uses URI `mode=ro` and `PRAGMA query_only`; HTTP routes accept GET only and return 405 for all control methods. The dashboard exposes allowlisted fields, never raw metadata or credentials, and enforces HTML escaping, CSP `script-src 'none'`, `no-store`, `nosniff`, and no external binding.
+
+The default local URL is `http://127.0.0.1:18790/`. Existing file permissions and the owner/SYSTEM/administrators ACL remain authoritative. M3 provides no claiming, dispatch, provider fallback, team activation, credential changes, or Clearcoat operations.

@@ -147,3 +147,7 @@ The operational SQLite store is `C:\ATLAS\state\atlas-control-plane.db`. It is n
 Apply migration 002 only after schema 001 integrity is verified. Preserve every attempt and its `retry_of_run_id` lineage; never overwrite an expired/failed/cancelled run. Recovery is limited to marking expired active runs `blocked` with `lease_expired`, retrying within `max_attempts`, or idempotent cancellation by the original worker.
 
 Before recovery, record the run ID, worker, lease expiry, and attempt number. After recovery, verify the new attempt's lease, heartbeat, and lineage, then run `integrity`, `export`, and resume-evidence rehash. Natural and forced stale-time tests are both required. Schema 001 databases retain their original behavior until migration 002 is applied. No production worker execution, provider fallback, dashboard, team activation, or Clearcoat recovery is authorized by M2.
+
+## 10. M3 dashboard recovery
+
+The dashboard is a read-only projection of the operational store, not a second authority. Stop the dashboard process before database recovery. Restore and verify the SQLite store first, then restart it only on `127.0.0.1` with the existing ACL. Do not use the dashboard to repair, claim, cancel, retry, or dispatch work. Legacy JSON remains read-only and dashboard data must always be re-queried from the recovered database rather than cached as authority.

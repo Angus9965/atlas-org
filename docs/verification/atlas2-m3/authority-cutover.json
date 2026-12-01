@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "database": "C:\\ATLAS\\state\\atlas-control-plane.db",
+  "dashboardUrl": "http://127.0.0.1:18790/",
+  "readOnly": true,
+  "sqliteMode": "ro",
+  "queryOnly": true,
+  "getOnly": true,
+  "externalBindingAllowed": false,
+  "allowlistedFieldsOnly": true,
+  "rawMetadataExposed": false,
+  "controlActionsImplemented": false,
+  "providerFallbackImplemented": false,
+  "teamActivationImplemented": false,
+  "credentialChangesImplemented": false,
+  "clearcoatChangesImplemented": false,
+  "legacyJsonModified": false
+}

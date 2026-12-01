@@ -66,3 +66,6 @@ Rule: nothing is marked verified without evidence. Updated 2026-11-26.
 
 | ATLAS 2.0 M2 bounded worker-run coordination | ✅ local and hosted verified | schema 002, bounded claiming/leases, heartbeats, linked retries, idempotent cancellation, natural expiry recovery, concurrency and restart tests, and protected operational migration; `docs/verification/atlas2-m2/` |
 | M2 worker dispatch / provider fallback / owner dashboard | ❌ not implemented | intentionally deferred beyond M2; administrative coordination only, no execution or dashboard claim |
+
+| ATLAS 2.0 M3 read-only owner dashboard | ✅ local and hosted verified | localhost GET-only UI, SQLite URI mode=ro/query_only, live runs/leases/retries/cancellations/recoveries/specialist status, allowlisted output, CSP/no-store/nosniff, and no external binding; `docs/verification/atlas2-m3/` |
+| M3 dashboard control actions / external exposure | ❌ not implemented | POST/PUT/DELETE/PATCH return 405; no claiming, dispatch, external listener, credential change, provider fallback, team activation, or Clearcoat changes |

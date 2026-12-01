@@ -394,3 +394,13 @@ python -B C:\ATLAS\org\tools\atlas_control_plane.py cancel --db C:\ATLAS\state\a
 ```
 
 Heartbeats and retries are worker-only. Expired runs become `blocked` with `lease_expired`; retry creates a new linked attempt without overwriting history. Cancellation is idempotent. Run `integrity` and `export` before cutover, after migration, and after recovery.
+
+## 11. M3 read-only owner dashboard
+
+Start the dashboard only on localhost with the existing database permissions:
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_dashboard.py serve --db C:\ATLAS\state\atlas-control-plane.db --host 127.0.0.1 --port 18790
+```
+
+Open `http://127.0.0.1:18790/`. Routes `/`, `/runs`, `/specialists`, `/run?id=<run-id>`, and `/health` are read-only. `POST`, `PUT`, `DELETE`, and `PATCH` return 405 and never alter state. `status` and `export` provide allowlisted JSON without raw metadata. Do not bind `0.0.0.0`, expose the service externally, or bypass the database ACL. Stop the process to revoke local dashboard access.
