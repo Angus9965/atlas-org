@@ -141,3 +141,9 @@ The operational SQLite store is `C:\ATLAS\state\atlas-control-plane.db`. It is n
 3. Compare normalized export counts and migration provenance with the legacy snapshot. Preserve all failed attempts, block history, and original timestamps.
 4. Legacy JSON remains read-only input. `atlas_orchestration.py` and `atlas_delivery.py` remain available for inspection/rollback and must not be overwritten during recovery.
 5. Restore operational authority only through the documented M1D acceptance path. M1 does not dispatch workers or provide a dashboard, so no execution recovery is claimed.
+
+## 9. M2 coordination recovery
+
+Apply migration 002 only after schema 001 integrity is verified. Preserve every attempt and its `retry_of_run_id` lineage; never overwrite an expired/failed/cancelled run. Recovery is limited to marking expired active runs `blocked` with `lease_expired`, retrying within `max_attempts`, or idempotent cancellation by the original worker.
+
+Before recovery, record the run ID, worker, lease expiry, and attempt number. After recovery, verify the new attempt's lease, heartbeat, and lineage, then run `integrity`, `export`, and resume-evidence rehash. Natural and forced stale-time tests are both required. Schema 001 databases retain their original behavior until migration 002 is applied. No production worker execution, provider fallback, dashboard, team activation, or Clearcoat recovery is authorized by M2.

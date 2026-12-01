@@ -4,7 +4,7 @@ import hashlib
 import json
 import sqlite3
 from pathlib import Path, PureWindowsPath
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from atlas_orchestration import (
     validate_work_order, evaluate_work_order, detect_dependency_cycles,
@@ -100,7 +100,7 @@ class ControlPlaneService:
             raise
         return self._order(normalized['id'])
 
-    def _check_start(self, order, owner_approved):
+    def _check_start(self, order, owner_approved, retry_mode=False, synthetic_only=False):
         legacy = dict(order)
         legacy['targetClassification'] = order['target_classification']
         legacy['actionClass'] = order['action_class']
@@ -133,27 +133,120 @@ class ControlPlaneService:
         metadata = json.loads(order['metadata_json'])
         if metadata.get('integrationWriter') and sum(json.loads(other['metadata_json']).get('integrationWriter',False) for other in active_rows) >= 1:
             raise ValueError('One integration writer is already active')
-        if order['status'] not in {'ready','draft','awaiting_approval'}:
+        allowed_statuses = {'blocked','failed','cancelled'} if retry_mode else {'ready','draft','awaiting_approval'}
+        if order['status'] not in allowed_statuses:
             raise ValueError(f'Cannot start work order from {order["status"]}')
+        if synthetic_only and order['target_classification'] != 'disposable-synthetic':
+            raise PermissionError('M2 claiming is restricted to disposable synthetic work')
         return evaluation
 
-    def start(self, identifier, worker=None, harness='openclaw', runtime=None, owner_approved=False):
+    def _lease(self, seconds):
+        if type(seconds) is not int or not 1 <= seconds <= 3600:
+            raise ValueError('Lease seconds must be an integer from 1 to 3600')
+        return (datetime.now(timezone.utc)+timedelta(seconds=seconds)).isoformat()
+
+    def start(self, identifier, worker=None, harness='openclaw', runtime=None, owner_approved=False, retry_mode=False, synthetic_only=False, retry_of=None, lease_seconds=300, max_attempts=3):
         self.db.execute('BEGIN IMMEDIATE')
         try:
             order = self._order(identifier)
-            evaluation = self._check_start(order, owner_approved)
+            evaluation = self._check_start(order, owner_approved, retry_mode, synthetic_only)
             attempt = self.db.execute('SELECT COALESCE(MAX(attempt_number),0)+1 FROM runs WHERE work_order_id=?',(identifier,)).fetchone()[0]
+            if attempt > max_attempts:
+                raise ValueError(f'Maximum attempts ({max_attempts}) exhausted')
             run_id = f'run:{identifier}:{attempt}'
             actual_worker = worker or order['worker']
             started = utcnow()
-            self.db.execute('INSERT INTO runs(id,work_order_id,attempt_number,worker,harness,runtime_identity,status,started_at) VALUES(?,?,?,?,?,?,?,?)',(run_id,identifier,attempt,actual_worker,harness,runtime,'running',started))
+            lease_expires = self._lease(lease_seconds)
+            run_columns = {row['name'] for row in self.db.execute('PRAGMA table_info(runs)')}
+            if 'lease_expires_at' in run_columns:
+                self.db.execute('INSERT INTO runs(id,work_order_id,attempt_number,worker,harness,runtime_identity,status,started_at,lease_expires_at,claimed_at,retry_of_run_id,max_attempts) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',(run_id,identifier,attempt,actual_worker,harness,runtime,'running',started,lease_expires,started,retry_of,max_attempts))
+            else:
+                self.db.execute('INSERT INTO runs(id,work_order_id,attempt_number,worker,harness,runtime_identity,status,started_at) VALUES(?,?,?,?,?,?,?,?)',(run_id,identifier,attempt,actual_worker,harness,runtime,'running',started))
             metadata = dict(json.loads(order['metadata_json']))
             metadata['ownerApproved'] = bool(owner_approved)
             self.db.execute('UPDATE work_orders SET status=?,worker=?,started_at=?,owner_approved=?,metadata_json=? WHERE id=?',('running',actual_worker,started,int(bool(owner_approved)),j(metadata),identifier))
             self._run_event(run_id,'started','Run started',actual_worker,{'attempt':attempt,'runtime':runtime,'policy':evaluation})
             self._audit(actual_worker,'run-started',identifier,'Policy, dependency, ownership, and worker-limit checks passed',{'runId':run_id})
             self.db.execute('COMMIT')
-            return {'runId':run_id,'attempt':attempt,'status':'running'}
+            return {'runId':run_id,'attempt':attempt,'status':'running','leaseExpiresAt':lease_expires,'retryOfRunId':retry_of}
+        except Exception:
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK')
+            raise
+
+    def claim(self, identifier, worker, harness='openclaw', runtime=None, owner_approved=False, lease_seconds=300, max_attempts=3):
+        return self.start(identifier,worker,harness,runtime,owner_approved,retry_mode=False,synthetic_only=True,lease_seconds=lease_seconds,max_attempts=max_attempts)
+
+    def heartbeat(self, run_id, actor, lease_seconds=300):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            run = self.db.execute('SELECT * FROM runs WHERE id=?',(run_id,)).fetchone()
+            if run is None:
+                raise ValueError('Unknown run')
+            if actor != run['worker']:
+                raise PermissionError('Only the run worker may heartbeat')
+            if run['status'] not in {'running','waiting','verification'}:
+                raise ValueError(f'Cannot heartbeat run in {run["status"]}')
+            heartbeat = utcnow()
+            lease_expires = self._lease(lease_seconds)
+            self.db.execute('UPDATE runs SET heartbeat_at=?,lease_expires_at=?,status=? WHERE id=?',(heartbeat,lease_expires,'running',run_id))
+            self._run_event(run_id,'heartbeat','Lease and heartbeat extended',actor,{'heartbeatAt':heartbeat,'leaseExpiresAt':lease_expires})
+            self.db.execute('COMMIT')
+            return {'runId':run_id,'heartbeatAt':heartbeat,'leaseExpiresAt':lease_expires}
+        except Exception:
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK')
+            raise
+
+    def recover_stale(self, now=None):
+        moment = now or utcnow()
+        self.db.execute('BEGIN IMMEDIATE')
+        recovered = []
+        try:
+            rows = self.db.execute("SELECT * FROM runs WHERE status IN ('running','waiting','verification') AND lease_expires_at IS NOT NULL AND lease_expires_at < ?",(moment,)).fetchall()
+            for run in rows:
+                self.db.execute("UPDATE runs SET status='blocked',failure_category='lease_expired' WHERE id=?",(run['id'],))
+                self.db.execute("UPDATE work_orders SET status='blocked' WHERE id=?",(run['work_order_id'],))
+                self._run_event(run['id'],'blocked','Lease expired','recovery',{'previousLease':run['lease_expires_at']})
+                self._audit('recovery','lease-expired',run['work_order_id'],'Run marked blocked after lease expiry',{'runId':run['id']})
+                recovered.append({'runId':run['id'],'workOrderId':run['work_order_id'],'failureCategory':'lease_expired'})
+            self.db.execute('COMMIT')
+            return {'recovered':recovered,'count':len(recovered)}
+        except Exception:
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK')
+            raise
+
+    def retry(self, run_id, actor, owner_approved=False, lease_seconds=300):
+        previous = self.db.execute('SELECT * FROM runs WHERE id=?',(run_id,)).fetchone()
+        if previous is None:
+            raise ValueError('Unknown run')
+        if actor != previous['worker']:
+            raise PermissionError('Only the original worker may retry')
+        if previous['status'] not in {'blocked','failed','cancelled'}:
+            raise ValueError(f'Cannot retry run in {previous["status"]}')
+        return self.start(previous['work_order_id'],actor,previous['harness'],previous['runtime_identity'],owner_approved,retry_mode=True,synthetic_only=True,retry_of=run_id,lease_seconds=lease_seconds,max_attempts=previous['max_attempts'])
+
+    def cancel(self, run_id, actor, reason):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            run = self.db.execute('SELECT * FROM runs WHERE id=?',(run_id,)).fetchone()
+            if run is None:
+                raise ValueError('Unknown run')
+            if actor != run['worker']:
+                raise PermissionError('Only the run worker may cancel')
+            if run['status'] == 'cancelled':
+                self.db.execute('COMMIT')
+                return {'runId':run_id,'status':'cancelled','idempotent':True}
+            if run['status'] not in {'running','waiting','verification','blocked','failed'}:
+                raise ValueError(f'Cannot cancel run in {run["status"]}')
+            ended = utcnow()
+            self.db.execute("UPDATE runs SET status='cancelled',ended_at=?,cancellation_reason=? WHERE id=?",(ended,reason,run_id))
+            self.db.execute("UPDATE work_orders SET status='cancelled' WHERE id=?",(run['work_order_id'],))
+            self._run_event(run_id,'cancelled',reason,actor)
+            self._audit(actor,'run-cancelled',run['work_order_id'],reason,{'runId':run_id})
+            self.db.execute('COMMIT')
+            return {'runId':run_id,'status':'cancelled','idempotent':False}
         except Exception:
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK')

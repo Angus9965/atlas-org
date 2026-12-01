@@ -380,3 +380,17 @@ python -B C:\ATLAS\org\tools\atlas_control_plane.py export --db C:\ATLAS\state\a
 Before any state operation, preserve the current source snapshot and legacy JSON. Migration is read-only for legacy input and idempotent on repeat import. Resume rehashes artifacts; missing or changed evidence blocks resume until reviewed. A documented supersession is preserved separately rather than treated as corruption.
 
 After M1D acceptance, use the M1 service for new records. Keep `atlas_orchestration.py`, `atlas_delivery.py`, and legacy JSON for inspection and verified rollback; do not silently retire them. M1 has no dispatch, dashboard, provider fallback, or team activation capability.
+
+## 10. M2 run coordination
+
+Migration 002 adds bounded leases, claim/retry metadata, cancellation reasons, and attempt limits. Apply 001 before 002 with checksum validation. M2 claims are limited to existing specialists and disposable synthetic targets; the CLI records administrative operations only and does not dispatch workers.
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_control_plane.py claim --db C:\ATLAS\state\atlas-control-plane.db --id <synthetic-order> --worker <existing-specialist> --lease-seconds 300 --max-attempts 3
+python -B C:\ATLAS\org\tools\atlas_control_plane.py heartbeat --db C:\ATLAS\state\atlas-control-plane.db --run <run-id> --actor <worker>
+python -B C:\ATLAS\org\tools\atlas_control_plane.py recover --db C:\ATLAS\state\atlas-control-plane.db
+python -B C:\ATLAS\org\tools\atlas_control_plane.py retry --db C:\ATLAS\state\atlas-control-plane.db --run <run-id> --actor <worker>
+python -B C:\ATLAS\org\tools\atlas_control_plane.py cancel --db C:\ATLAS\state\atlas-control-plane.db --run <run-id> --actor <worker> --reason <reason>
+```
+
+Heartbeats and retries are worker-only. Expired runs become `blocked` with `lease_expired`; retry creates a new linked attempt without overwriting history. Cancellation is idempotent. Run `integrity` and `export` before cutover, after migration, and after recovery.

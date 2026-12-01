@@ -168,3 +168,9 @@ M1 adds a transactional SQLite control-plane core at `C:\ATLAS\state\atlas-contr
 Until M1D acceptance, existing JSON and `atlas_orchestration.py` remain authoritative. After M1D acceptance, the M1 SQLite store is authoritative for new records; legacy JSON becomes preserved read-only history and legacy tools remain available for inspection and verified rollback. Source snapshots and schema checksums are recorded in `docs/verification/atlas2-m1/authority-cutover.json`.
 
 M1 implements only storage, domain services, migration, integrity/recovery, and administrative CLI operations. It does **not** implement autonomous worker execution, provider fallback, team activation, or an owner dashboard. Existing OpenClaw specialists and execution tools remain unchanged.
+
+## ATLAS 2.0 M2 bounded worker-run coordination
+
+M2 extends the M1 SQLite store with transactional claiming, bounded leases, worker-only heartbeats, linked retries, idempotent cancellation, and stale-run recovery. Schema migration 002 adds lease expiry, claim identity, retry lineage, cancellation reason, and attempt limits with immutable migration checksums. Claiming is restricted to existing specialists performing disposable synthetic work; all M1 policy, dependency, ownership, role, evidence, and approval invariants remain enforced.
+
+M2 records administrative run coordination only. It does not dispatch workers, activate teams, select fallback providers, or implement an owner dashboard. The protected database remains `C:\ATLAS\state\atlas-control-plane.db`; legacy JSON remains read-only and original attempts are never overwritten.

@@ -1,0 +1,9 @@
+{
+  "database": "C:\\ATLAS\\state\\atlas-control-plane.db",
+  "schema": "C:\\ATLAS\\org\\schema\\atlas2-m1\\002_run_coordination.sql",
+  "version": "002",
+  "checksum": "D3A9806B5AB22F86F80C3A801FF2239EC9BE4E4F551C91A8F4D7EABFC256C28F",
+  "integrity": "ok",
+  "foreignKeyViolations": 0,
+  "resumeAllowed": true
+}

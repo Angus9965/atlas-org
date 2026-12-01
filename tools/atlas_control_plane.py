@@ -12,7 +12,13 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = '001'
+def schema_version(schema: Path) -> str:
+    prefix = schema.name.split('_',1)[0]
+    if prefix not in {'001','002'}:
+        raise ValueError(f'Unsupported schema migration: {schema.name}')
+    return prefix
+
+
 STATUS_MAP = {'registered':'ready','in_progress':'running','blocked':'blocked','completed':'completed'}
 CANONICAL_STATUSES = {'draft','awaiting_approval','ready','running','waiting','blocked','verification','completed','failed','cancelled'}
 REQUIRED_ORDER_FIELDS = ('id','title','problem','targetClassification','actionClass','owner','worker','workspace','role','ownedPaths','acceptanceTests','requiredEvidence','rollback','stopConditions','status')
@@ -60,6 +66,7 @@ def connect(path: Path) -> sqlite3.Connection:
 def apply_schema(database: Path, schema: Path) -> dict:
     sql = schema.read_bytes()
     checksum = sha256_bytes(sql)
+    version = schema_version(schema)
     database.parent.mkdir(parents=True, exist_ok=True)
     connection = connect(database)
     try:
@@ -67,13 +74,15 @@ def apply_schema(database: Path, schema: Path) -> dict:
         if existing_tables and 'schema_migrations' not in existing_tables:
             raise ValueError('Refusing to overwrite an existing non-control-plane database')
         if 'schema_migrations' in existing_tables:
-            row = connection.execute('SELECT checksum FROM schema_migrations WHERE version=?',(SCHEMA_VERSION,)).fetchone()
+            row = connection.execute('SELECT checksum FROM schema_migrations WHERE version=?',(version,)).fetchone()
             if row and row[0] != checksum:
                 raise ValueError('Refusing to replace a schema migration with a different checksum')
+            if version == '002' and 'work_orders' not in existing_tables:
+                raise ValueError('Schema 002 requires schema 001 first')
         history = canonical({'source':str(schema.resolve())}).replace("'","''")
         script = "BEGIN IMMEDIATE;\n" + sql.decode('utf-8') + (
             "\nINSERT OR IGNORE INTO schema_migrations(version,checksum,applied_at,history_json) "
-            f"VALUES('{SCHEMA_VERSION}','{checksum}','{now()}','{history}');\n"
+            f"VALUES('{version}','{checksum}','{now()}','{history}');\n"
         )
         connection.executescript(script)
         integrity = connection.execute('PRAGMA integrity_check').fetchall()
@@ -81,7 +90,7 @@ def apply_schema(database: Path, schema: Path) -> dict:
         if integrity != [('ok',)] or foreign_keys:
             raise ValueError('Schema integrity validation failed')
         connection.execute('COMMIT')
-        return {'database':str(database.resolve()),'schema':str(schema.resolve()),'version':SCHEMA_VERSION,'checksum':checksum,'integrity':'ok','foreignKeyViolations':len(foreign_keys)}
+        return {'database':str(database.resolve()),'schema':str(schema.resolve()),'version':version,'checksum':checksum,'integrity':'ok','foreignKeyViolations':len(foreign_keys)}
     except Exception:
         if connection.in_transaction:
             connection.execute('ROLLBACK')
@@ -238,6 +247,34 @@ def main(argv=None) -> int:
     complete_parser.add_argument('--reviewer',required=True)
     complete_parser.add_argument('--evidence',required=True,help='JSON object or @file')
     complete_parser.add_argument('--tests',required=True,help='JSON object or @file')
+    claim_parser = sub.add_parser('claim')
+    claim_parser.add_argument('--db',type=Path,required=True)
+    claim_parser.add_argument('--id',required=True)
+    claim_parser.add_argument('--worker',required=True)
+    claim_parser.add_argument('--harness',default='openclaw')
+    claim_parser.add_argument('--runtime')
+    claim_parser.add_argument('--owner-approved',action='store_true')
+    claim_parser.add_argument('--lease-seconds',type=int,default=300)
+    claim_parser.add_argument('--max-attempts',type=int,default=3)
+    heartbeat_parser = sub.add_parser('heartbeat')
+    heartbeat_parser.add_argument('--db',type=Path,required=True)
+    heartbeat_parser.add_argument('--run',required=True)
+    heartbeat_parser.add_argument('--actor',required=True)
+    heartbeat_parser.add_argument('--lease-seconds',type=int,default=300)
+    retry_parser = sub.add_parser('retry')
+    retry_parser.add_argument('--db',type=Path,required=True)
+    retry_parser.add_argument('--run',required=True)
+    retry_parser.add_argument('--actor',required=True)
+    retry_parser.add_argument('--owner-approved',action='store_true')
+    retry_parser.add_argument('--lease-seconds',type=int,default=300)
+    cancel_parser = sub.add_parser('cancel')
+    cancel_parser.add_argument('--db',type=Path,required=True)
+    cancel_parser.add_argument('--run',required=True)
+    cancel_parser.add_argument('--actor',required=True)
+    cancel_parser.add_argument('--reason',required=True)
+    recover_parser = sub.add_parser('recover')
+    recover_parser.add_argument('--db',type=Path,required=True)
+    recover_parser.add_argument('--now')
     args = parser.parse_args(argv)
     try:
         if args.command == 'apply-schema':
@@ -267,6 +304,16 @@ def main(argv=None) -> int:
                     result = service.start(args.id,args.worker,args.harness,args.runtime,args.owner_approved)
                 elif args.command == 'submit-for-review':
                     result = service.submit_for_review(args.id,args.actor)
+                elif args.command == 'claim':
+                    result = service.claim(args.id,args.worker,args.harness,args.runtime,args.owner_approved,args.lease_seconds,args.max_attempts)
+                elif args.command == 'heartbeat':
+                    result = service.heartbeat(args.run,args.actor,args.lease_seconds)
+                elif args.command == 'retry':
+                    result = service.retry(args.run,args.actor,args.owner_approved,args.lease_seconds)
+                elif args.command == 'cancel':
+                    result = service.cancel(args.run,args.actor,args.reason)
+                elif args.command == 'recover':
+                    result = service.recover_stale(args.now)
                 else:
                     load = lambda value: json.loads(Path(value[1:]).read_text(encoding='utf-8-sig') if value.startswith('@') else value)
                     result = service.complete(args.id,load(args.evidence),load(args.tests),args.reviewer)

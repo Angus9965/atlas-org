@@ -1,0 +1,31 @@
+{
+  "integrityCheck": [
+    [
+      "ok"
+    ]
+  ],
+  "foreignKeyViolations": [],
+  "passed": true,
+  "resume": {
+    "resumeAllowed": true,
+    "evidenceFindings": []
+  },
+  "status": {
+    "database": "C:\\ATLAS\\state\\atlas-control-plane.db",
+    "workOrders": {
+      "completed": 17,
+      "running": 1
+    },
+    "runs": {
+      "completed": 17,
+      "running": 1
+    },
+    "artifacts": {
+      "superseded": 1,
+      "verified": 16
+    },
+    "auditEvents": 41,
+    "failedAttempts": 0,
+    "blockedHistoryEvents": 1
+  }
+}

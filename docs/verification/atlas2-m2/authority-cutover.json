@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "schemaMigrations": {
+    "001": "F139C0DC63DF4970788CA75AFAB25EA374EBBAD5BC33A77F87CFABDE241E949B",
+    "002": "D3A9806B5AB22F86F80C3A801FF2239EC9BE4E4F551C91A8F4D7EABFC256C28F"
+  },
+  "database": "C:\\ATLAS\\state\\atlas-control-plane.db",
+  "integrityCheck": "ok",
+  "foreignKeyViolations": 0,
+  "resumeAllowed": true,
+  "migrationApplied": true,
+  "legacyJsonModified": false,
+  "scope": {
+    "disposableSyntheticOnly": true,
+    "existingSpecialistsOnly": true,
+    "productionExecution": false,
+    "providerFallback": false,
+    "dashboard": false,
+    "teamActivationBeyondClaiming": false,
+    "credentialChanges": false,
+    "clearcoatChanges": false
+  },
+  "authority": {
+    "newRecords": "M1/M2 SQLite control-plane store",
+    "legacy": "Preserved read-only history and inspection/rollback access",
+    "dispatchExecutionImplemented": false,
+    "ownerDashboardImplemented": false
+  }
+}

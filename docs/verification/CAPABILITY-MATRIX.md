@@ -63,3 +63,6 @@ Rule: nothing is marked verified without evidence. Updated 2026-11-26.
 | ATLAS 2.0 M0 Git baselines and CI | ✅ verified | reviewed commits, private remotes, hosted CI, and fresh remote-clone verification; `ATLAS2-M0-COMPLETION-REPORT.md` |
 | ATLAS 2.0 M1 durable control-plane core | ✅ local and hosted verified | versioned SQLite schema, transactional domain services, read-only legacy migration, append-only history, evidence rehash, concurrency/recovery tests, protected operational state, and administrative CLI; `docs/verification/atlas2-m1/` |
 | M1 worker dispatch / provider fallback / owner dashboard | ❌ not implemented | intentionally deferred beyond M1; no execution capability is claimed |
+
+| ATLAS 2.0 M2 bounded worker-run coordination | ✅ local and hosted verified | schema 002, bounded claiming/leases, heartbeats, linked retries, idempotent cancellation, natural expiry recovery, concurrency and restart tests, and protected operational migration; `docs/verification/atlas2-m2/` |
+| M2 worker dispatch / provider fallback / owner dashboard | ❌ not implemented | intentionally deferred beyond M2; administrative coordination only, no execution or dashboard claim |
