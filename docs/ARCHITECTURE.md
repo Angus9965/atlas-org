@@ -180,3 +180,11 @@ M2 records administrative run coordination only. It does not dispatch workers, a
 M3 adds a localhost-only dashboard over live work orders, runs, leases, heartbeats, retries, cancellations, recoveries, and per-specialist status. SQLite uses URI `mode=ro` and `PRAGMA query_only`; HTTP routes accept GET only and return 405 for all control methods. The dashboard exposes allowlisted fields, never raw metadata or credentials, and enforces HTML escaping, CSP `script-src 'none'`, `no-store`, `nosniff`, and no external binding.
 
 The default local URL is `http://127.0.0.1:18790/`. Existing file permissions and the owner/SYSTEM/administrators ACL remain authoritative. M3 provides no claiming, dispatch, provider fallback, team activation, credential changes, or Clearcoat operations.
+
+## ATLAS 2.0 M4 specialist team templates and bounded routing plans
+
+M4 adds versioned reusable templates for implementation/review, implementation/test, and research/review using existing specialists only. Validation enforces disposable-synthetic scope, disjoint owned paths, tester/reviewer independence, at most two implementers plus one tester/reviewer, one integration writer, bounded leases/heartbeats, and one to three attempts.
+
+`tools/atlas_team_routing.py` compiles deterministic, allowlisted routing plans from the five observed assignments in `docs/MODEL-ROUTING.md`. Explicit synthetic availability inputs select the first compatible available route; unknown or unavailable routes are not treated as healthy. Fallback is limited to at most two candidates, and exhaustion fails closed. Cross-upstream-provider fallback is represented as a plan only.
+
+M4 adds no schema migration and does not change M1/M2 authority. Synthetic tests exercise real M2 claim/heartbeat/recovery/retry behavior in temporary databases. M4 does not activate teams, dispatch workers, invoke providers, collect live health, perform real failover, change global routing or credentials, expose dashboard controls, or modify Clearcoat.

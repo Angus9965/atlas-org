@@ -73,3 +73,9 @@ A zero value must not be used to justify unbounded work.
   duplicated static context first.
 - Treat retries, cancellations, and fallback as reliability/cost signals and
   preserve their logs with task evidence.
+
+## ATLAS 2.0 M4 planning boundary
+
+`config/atlas2/model-routing.json` mirrors the five observed assignments above for deterministic synthetic planning. It is not a new provider configuration, model override, credential reference, or live routing table. Gateway and upstream provider labels remain separate; no new provider account, model ID, key, or SecretRef is introduced.
+
+`tools/atlas_team_routing.py` accepts explicit synthetic `available`, `unavailable`, or `unknown` health values and emits an allowlisted route plan. Unknown health is never treated as available, fallback is limited to at most two candidates, and exhaustion fails closed. A recorded cross-provider fallback in a plan is not proof of an actual provider request or failover. The current assignments and global routing configuration remain unchanged.

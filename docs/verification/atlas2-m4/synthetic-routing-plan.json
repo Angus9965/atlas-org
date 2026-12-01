@@ -1,0 +1,84 @@
+{
+  "attemptNumber": 1,
+  "configurationChanged": false,
+  "executionImplemented": false,
+  "externalCallsMade": false,
+  "members": [
+    {
+      "capability": "implementation",
+      "coordination": {
+        "attemptNumber": 1,
+        "heartbeatSeconds": 120,
+        "leaseSeconds": 300,
+        "maxAttempts": 3,
+        "operation": "claim",
+        "preserveOriginalAttempts": true,
+        "retryOfRunId": null,
+        "syntheticOnly": true,
+        "worker": "coder"
+      },
+      "fallbackCount": 1,
+      "fallbackReasons": [
+        {
+          "routeId": "codex-gpt-6-luna",
+          "status": "unavailable"
+        }
+      ],
+      "integrationWriter": true,
+      "memberId": "implementer",
+      "ownedPaths": [
+        "output/implementation-review/implementer"
+      ],
+      "providerFallback": true,
+      "role": "implementer",
+      "route": {
+        "gateway": "bifrost",
+        "id": "openclaw-nemotron",
+        "model": "Nemotron 3.5 Super VL",
+        "provider": "nvidia",
+        "surface": "OpenClaw specialists"
+      },
+      "specialist": "coder"
+    },
+    {
+      "capability": "review",
+      "coordination": {
+        "attemptNumber": 1,
+        "heartbeatSeconds": 120,
+        "leaseSeconds": 300,
+        "maxAttempts": 3,
+        "operation": "claim",
+        "preserveOriginalAttempts": true,
+        "retryOfRunId": null,
+        "syntheticOnly": true,
+        "worker": "reviewer"
+      },
+      "fallbackCount": 0,
+      "fallbackReasons": [],
+      "integrationWriter": false,
+      "memberId": "reviewer",
+      "ownedPaths": [
+        "output/implementation-review/reviewer"
+      ],
+      "providerFallback": false,
+      "role": "reviewer",
+      "route": {
+        "gateway": "bifrost",
+        "id": "opencode-mistral-large-4",
+        "model": "Mistral Large 4",
+        "provider": "nvidia",
+        "surface": "OpenCode"
+      },
+      "specialist": "reviewer"
+    }
+  ],
+  "providerInvoked": false,
+  "retryOfRunId": null,
+  "schemaVersion": 1,
+  "targetClassification": "disposable-synthetic",
+  "teamActivated": false,
+  "templateId": "implementation-review",
+  "templateVersion": 1,
+  "workOrderId": "SYNTHETIC-M4-EXAMPLE",
+  "workspace": "C:\\ATLAS\\workspaces\\atlas-synthetic-onboarding"
+}

@@ -69,3 +69,6 @@ Rule: nothing is marked verified without evidence. Updated 2026-11-26.
 
 | ATLAS 2.0 M3 read-only owner dashboard | ✅ local and hosted verified | localhost GET-only UI, SQLite URI mode=ro/query_only, live runs/leases/retries/cancellations/recoveries/specialist status, allowlisted output, CSP/no-store/nosniff, and no external binding; `docs/verification/atlas2-m3/` |
 | M3 dashboard control actions / external exposure | ❌ not implemented | POST/PUT/DELETE/PATCH return 405; no claiming, dispatch, external listener, credential change, provider fallback, team activation, or Clearcoat changes |
+
+| ATLAS 2.0 M4 team templates and bounded routing plans | ✅ local verified | three reusable synthetic-only templates, five documented assignments, strict validation, bounded fail-closed fallback plans, 23 focused tests, and synthetic M2 coordination/restart coverage; `docs/verification/atlas2-m4/`; no hosted claim in this entry |
+| M4 worker execution / team activation / real provider fallback | ❌ not implemented | planning only; no provider invocation, live health collection, global routing/credential change, external service, schema migration, dashboard control, or Clearcoat change |

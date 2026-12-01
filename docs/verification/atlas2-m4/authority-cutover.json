@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "milestone": "ATLAS2-M4",
+  "scope": "Reusable specialist team templates and deterministic synthetic route plans",
+  "schemaMigrationAdded": false,
+  "existingSchemasModified": false,
+  "teamActivationImplemented": false,
+  "workerDispatchImplemented": false,
+  "providerInvocationImplemented": false,
+  "boundedFallbackPlanningImplemented": true,
+  "realProviderFallbackImplemented": false,
+  "liveProviderHealthCollected": false,
+  "globalRoutingConfigurationChanged": false,
+  "credentialsOrSecretRefsIncluded": false,
+  "externalCallsMade": false,
+  "productionExecutionImplemented": false,
+  "dashboardChanged": false,
+  "dashboardControlActionsAdded": false,
+  "legacyJsonModified": false,
+  "clearcoatChangesImplemented": false,
+  "newAgentsCreated": false
+}

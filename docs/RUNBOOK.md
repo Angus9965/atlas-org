@@ -404,3 +404,29 @@ python -B C:\ATLAS\org\tools\atlas_dashboard.py serve --db C:\ATLAS\state\atlas-
 ```
 
 Open `http://127.0.0.1:18790/`. Routes `/`, `/runs`, `/specialists`, `/run?id=<run-id>`, and `/health` are read-only. `POST`, `PUT`, `DELETE`, and `PATCH` return 405 and never alter state. `status` and `export` provide allowlisted JSON without raw metadata. Do not bind `0.0.0.0`, expose the service externally, or bypass the database ACL. Stop the process to revoke local dashboard access.
+
+## 12. M4 synthetic team templates and route plans
+
+Validate reusable team/routing definitions from `C:\ATLAS\org`:
+
+```powershell
+python -B tools/atlas_team_routing.py validate --teams config/atlas2/team-templates.json --routing config/atlas2/model-routing.json
+python -B -m unittest testing.test_team_routing -v
+```
+
+Generate only the documented disposable synthetic plan:
+
+```powershell
+python -B tools/atlas_team_routing.py plan `
+  --teams config/atlas2/team-templates.json `
+  --routing config/atlas2/model-routing.json `
+  --template implementation-review `
+  --work-order SYNTHETIC-M4-EXAMPLE `
+  --target disposable-synthetic `
+  --workspace C:\ATLAS\workspaces\atlas-synthetic-onboarding `
+  --owned-paths @docs/verification/atlas2-m4/synthetic-owned-paths.json `
+  --availability @docs/verification/atlas2-m4/synthetic-availability.json `
+  --output docs/verification/atlas2-m4/synthetic-routing-plan.json
+```
+
+Availability values are explicit synthetic inputs, never live health. Unknown/unavailable routes are skipped only within each member's fallback bound; no available compatible route fails closed. The CLI does not connect to a database, provider, credential store, worker runtime, or external service. Do not use real application workspaces, treat a plan as worker dispatch, or infer that fallback actually occurred.

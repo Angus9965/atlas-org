@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "routes": [
+    {
+      "id": "openclaw-nemotron",
+      "surface": "OpenClaw specialists",
+      "gateway": "bifrost",
+      "provider": "nvidia",
+      "model": "Nemotron 3.5 Super VL",
+      "capabilities": ["implementation", "research", "design", "review", "testing", "writing", "coordination"]
+    },
+    {
+      "id": "codex-gpt-6-luna",
+      "surface": "Codex CLI and supervised OpenClaw extension",
+      "gateway": "bifrost",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "capabilities": ["implementation", "review"]
+    },
+    {
+      "id": "opencode-mistral-large-4",
+      "surface": "OpenCode",
+      "gateway": "bifrost",
+      "provider": "nvidia",
+      "model": "Mistral Large 4",
+      "capabilities": ["implementation", "review"]
+    },
+    {
+      "id": "hermes-minimax-m3-1-flash",
+      "surface": "Hermes",
+      "gateway": "bifrost",
+      "provider": "nvidia",
+      "model": "MiniMax M3.1 Flash",
+      "capabilities": ["research", "coordination", "writing"]
+    },
+    {
+      "id": "ollama-qwen3-5-9b",
+      "surface": "Ollama",
+      "gateway": "local",
+      "provider": "ollama",
+      "model": "qwen3.5:9b",
+      "capabilities": ["routine"]
+    }
+  ]
+}
