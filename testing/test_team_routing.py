@@ -36,6 +36,7 @@ class TeamRoutingTests(unittest.TestCase):
         self.teams = load_json(TEAMS)
         self.routing = load_json(ROUTING)
         self.availability = {route["id"]: "available" for route in self.routing["routes"]}
+        self.workspace = str((Path(tempfile.gettempdir()) / "atlas-synthetic-onboarding").resolve())
 
     def paths_for(self, template_id="implementation-review"):
         template = next(item for item in self.teams["templates"] if item["id"] == template_id)
@@ -51,7 +52,7 @@ class TeamRoutingTests(unittest.TestCase):
             "template_id": "implementation-review",
             "work_order_id": "SYNTHETIC-M4",
             "target_classification": "disposable-synthetic",
-            "workspace": r"C:\ATLAS\workspaces\atlas-synthetic-onboarding",
+            "workspace": self.workspace,
             "owned_paths": self.paths_for(),
             "availability": self.availability,
         }
@@ -107,6 +108,7 @@ class TeamRoutingTests(unittest.TestCase):
     def test_primary_plan_is_allowlisted_and_contains_no_secrets(self):
         plan = self.make_plan()
         implementer = plan["members"][0]
+        self.assertTrue(Path(plan["workspace"]).is_absolute())
         self.assertEqual(implementer["route"]["id"], "codex-gpt-6-luna")
         self.assertEqual(implementer["route"]["provider"], "openai")
         self.assertEqual(implementer["fallbackCount"], 0)
@@ -249,7 +251,8 @@ class TeamRoutingTests(unittest.TestCase):
     def test_scope_rejects_real_and_frozen_application_targets(self):
         with self.assertRaisesRegex(ValueError, "disposable-synthetic"):
             self.make_plan(target_classification="real-application")
-        for workspace in (r"C:\ATLAS\apps\clearcoat-phase6", r"C:\ATLAS\apps\FieldVault"):
+        for application in ("clearcoat-phase6", "FieldVault"):
+            workspace = str((Path(self.workspace).parent / "apps" / application).resolve())
             with self.subTest(workspace=workspace), self.assertRaisesRegex(ValueError, "Frozen application"):
                 self.make_plan(workspace=workspace)
 
@@ -283,7 +286,7 @@ class TeamRoutingTests(unittest.TestCase):
             arguments = [
                 "plan", "--teams", str(TEAMS), "--routing", str(ROUTING),
                 "--template", "implementation-review", "--work-order", "SYNTHETIC-M4",
-                "--workspace", r"C:\ATLAS\workspaces\atlas-synthetic-onboarding",
+                "--workspace", self.workspace,
                 "--owned-paths", json.dumps(self.paths_for()),
                 "--availability", json.dumps(self.availability),
                 "--output", str(destination),
@@ -303,7 +306,7 @@ class TeamRoutingTests(unittest.TestCase):
                 result = main([
                     "plan", "--teams", str(TEAMS), "--routing", str(ROUTING),
                     "--template", "implementation-review", "--work-order", "SYNTHETIC-M4",
-                    "--target", "real-application", "--workspace", r"C:\ATLAS\workspaces\atlas-synthetic-onboarding",
+                    "--target", "real-application", "--workspace", self.workspace,
                     "--owned-paths", json.dumps(self.paths_for()),
                     "--availability", json.dumps(self.availability), "--output", str(destination),
                 ])
