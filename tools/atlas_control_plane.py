@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 def schema_version(schema: Path) -> str:
     prefix = schema.name.split('_',1)[0]
-    if prefix not in {'001','002','003','004'}:
+    if prefix not in {'001','002','003','004','005'}:
         raise ValueError(f'Unsupported schema migration: {schema.name}')
     return prefix
 
@@ -85,6 +85,8 @@ def apply_schema(database: Path, schema: Path) -> dict:
                     raise ValueError('Schema 003 requires schema 002 first')
             if version == '004' and 'control_state' not in existing_tables:
                 raise ValueError('Schema 004 requires schema 003 first')
+            if version == '005' and 'team_activations' not in existing_tables:
+                raise ValueError('Schema 005 requires schema 004 first')
         history = canonical({'source':str(schema.resolve())}).replace("'","''")
         script = "BEGIN IMMEDIATE;\n" + sql.decode('utf-8') + (
             "\nINSERT OR IGNORE INTO schema_migrations(version,checksum,applied_at,history_json) "

@@ -38,7 +38,40 @@ class ActivationError(RuntimeError):
 
 
 class ProviderExecutionError(ActivationError):
-    pass
+    def __init__(self, message, category='invalid_output', retryable=False, status=None, injected=False):
+        super().__init__(message)
+        self.category = category
+        self.retryable = bool(retryable)
+        self.status = status
+        self.injected = bool(injected)
+
+
+def injected_provider_error(kind):
+    if kind == 'rate_limit':
+        return ProviderExecutionError('Synthetic rate-limit failure','rate_limit',True,429,True)
+    if kind == 'provider_5xx':
+        return ProviderExecutionError('Synthetic provider 5xx failure','provider_5xx',True,502,True)
+    if kind == 'timeout':
+        return ProviderExecutionError('Synthetic provider timeout','timeout',True,None,True)
+    if kind == 'hard_quota':
+        return ProviderExecutionError('Synthetic insufficient_quota hard wall','hard_quota',False,429,True)
+    raise ValueError('Unknown injected failure kind')
+
+
+class FaultInjectingProvider:
+    def __init__(self, delegate, failures=None):
+        self.delegate = delegate
+        self.failures = {key:list(value) for key,value in (failures or {}).items()}
+
+    def execute(self, route, prompt, worktree, run_id, timeout=240):
+        pending = self.failures.get(route['id'])
+        if pending:
+            error = pending.pop(0)
+            if isinstance(error,ProviderExecutionError):
+                error.injected = True
+                raise error
+            raise injected_provider_error(error)
+        return self.delegate.execute(route,prompt,worktree,run_id,timeout)
 
 
 class SandboxGit:
@@ -115,10 +148,11 @@ class CliProviderExecutor:
     Existing Bifrost virtual-key and Codex OpenAI credentials are used only in
     memory. No credential is logged, written to the repository, or changed.
     """
-    HARNESSES = {'codex-gpt-6-luna':'bifrost-responses','opencode-mistral-large-4':'bifrost-chat','openclaw-nemotron':'bifrost-chat','hermes-minimax-m3-1-flash':'hermes','ollama-qwen3-5-9b':'ollama'}
+    HARNESSES = {'codex-gpt-6-luna':'bifrost-responses','opencode-mistral-large-4':'bifrost-chat','openclaw-nemotron':'bifrost-chat','hermes-minimax-m3-1-flash':'bifrost-chat','ollama-qwen3-5-9b':'ollama'}
     CHAT_MODELS = {
         'opencode-mistral-large-4':'mistralai/mistral-large-4-1t-a52b',
         'openclaw-nemotron':'nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'hermes-minimax-m3-1-flash':'minimaxai/minimax-m3.1-flash',
     }
 
     def _headers(self, route_id):
@@ -192,14 +226,27 @@ class CliProviderExecutor:
                             completed = True
                             break
         except urllib.error.HTTPError as exc:
-            raise ProviderExecutionError(f'Provider HTTP {exc.code}: '+clean(exc.read().decode('utf-8','replace'),500)) from exc
+            body = clean(exc.read().decode('utf-8','replace'),700)
+            lowered = body.casefold()
+            hard_terms = ('insufficient_quota','credit balance','billing','payment required','permission denied','invalid_api_key','account disabled','unauthorized')
+            if exc.code in {401,403} or any(term in lowered for term in hard_terms):
+                category,retryable = 'hard_quota',False
+            elif exc.code == 408:
+                category,retryable = 'timeout',True
+            elif exc.code == 429:
+                category,retryable = 'rate_limit',True
+            elif 500 <= exc.code <= 599:
+                category,retryable = 'provider_5xx',True
+            else:
+                category,retryable = 'hard_wall',False
+            raise ProviderExecutionError(f'Provider HTTP {exc.code}: '+body,category,retryable,exc.code) from exc
         except (urllib.error.URLError,TimeoutError,OSError) as exc:
-            raise ProviderExecutionError('Provider transport failed: '+clean(exc,300)) from exc
+            raise ProviderExecutionError('Provider transport failed: '+clean(exc,300),'timeout',True) from exc
         if not completed:
-            raise ProviderExecutionError('Provider terminal event was not observed')
+            raise ProviderExecutionError('Provider terminal event was not observed','timeout',True)
         text = clean(''.join(chunks),32000)
         if not text:
-            raise ProviderExecutionError('Provider returned no final response')
+            raise ProviderExecutionError('Provider returned no final response','timeout',True)
         return text
 
     def _structured(self, text):
@@ -310,6 +357,40 @@ class TeamActivationService:
         self.routes = {route['id']:route for route in self.catalog['routes']}
         self.git = SandboxGit(sandbox_repo)
         self.provider = provider or CliProviderExecutor()
+        self.route_policies = self._load_route_policies()
+
+    def _load_route_policies(self):
+        if not self.service._has_table('team_route_policies'):
+            return {}
+        policies = {}
+        for row in self.service.db.execute('SELECT template_id,member_id,chain_json,updated_by,updated_at FROM team_route_policies ORDER BY updated_at,template_id,member_id'):
+            template = next((item for item in self.templates['templates'] if item['id'] == row['template_id']),None)
+            member = next((item for item in template['members'] if item['id'] == row['member_id']),None) if template else None
+            chain = self._validate_policy_chain(row['chain_json'],template,member)
+            policies[(row['template_id'],row['member_id'])] = chain
+        return policies
+
+    def _validate_policy_chain(self, raw, template, member):
+        if template is None or member is None:
+            raise ValueError('Route policy references unknown template or member')
+        try:
+            chain = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError('Route policy chain is not JSON') from exc
+        allowed = member['routes'][:member['maxFallbacks']+1]
+        if not isinstance(chain,list) or not chain or len(chain) > len(allowed) or any(item not in allowed for item in chain) or len(set(chain)) != len(chain):
+            raise ValueError('Route policy must be a bounded ordered subset of the configured member chain')
+        return chain
+
+    def route_chain(self, template_id, member_id):
+        template = next((item for item in self.templates['templates'] if item['id'] == template_id),None)
+        member = next((item for item in template['members'] if item['id'] == member_id),None) if template else None
+        if template is None or member is None:
+            raise ValueError('Unknown template member')
+        default = member['routes'][:member['maxFallbacks']+1]
+        return self.route_policies.get((template_id,member_id),default)
+        self.git = SandboxGit(sandbox_repo)
+        self.provider = provider or CliProviderExecutor()
 
     def close(self):
         self.service.close()
@@ -326,14 +407,14 @@ class TeamActivationService:
             (key,activation_id,event_type,actor,work_order_id,run_id,branch,commit,verdict,json.dumps(details or {},sort_keys=True),utcnow()),
         )
 
-    def _insert_order(self, activation_id, template, member, revision, dependency, base_branch, feedback=''):
+    def _insert_order(self, activation_id, template, member, revision, dependency, base_branch, feedback='', route_id=None):
         short = activation_id.rsplit('-',1)[-1]
         order_id = f'M6-{short}-r{revision}-{member["id"]}'
-        route = self.routes[member['routes'][0]]
+        route = self.routes[route_id or member['routes'][0]]
         worktree = self.git.repository/'.worktrees'/activation_id/order_id
         raw = {
             'id':order_id,'title':f'{template["id"]} {member["id"]} revision {revision}',
-            'problem':f'Sandbox-only M4 team member execution for {activation_id}; no provider fallback or real-repository target.',
+            'problem':f'Sandbox-only M7 team member execution for {activation_id}; bounded provider fallback only within configured routes.',
             'targetClassification':'disposable-synthetic','actionClass':'routine-local',
             'owner':CONTROL_OWNER,'worker':member['specialist'],'workspace':str(self.git.repository),
             'role':member['role'],'integrationWriter':member['integrationWriter'],
@@ -341,9 +422,9 @@ class TeamActivationService:
             'dependencies':[dependency] if dependency else [],
             'acceptanceTests':['sandbox-team-evidence'],'requiredEvidence':['teamEvidence'],
             'rollback':'Preserve worktree, branch, commit, run and event history; no reset or deletion.',
-            'stopConditions':['Stop on sandbox escape, provider failure after bounded retries, or independent review rejection beyond bounded revisions.'],
+            'stopConditions':['Stop on sandbox escape, quota/auth wall, provider failure after bounded chain retries, or independent review rejection beyond bounded revisions.'],
             'activationId':activation_id,'templateId':template['id'],'memberId':member['id'],
-            'routeId':route['id'],'revision':revision,'baseBranch':base_branch,
+            'routeId':route['id'],'routeChain':self.route_chain(template['id'],member['id']),'revision':revision,'baseBranch':base_branch,
             'branch':f'team/{order_id.lower()}','worktree':str(worktree),'feedback':clean(feedback,4000),
             'maxAttempts':template['maxAttempts'],
         }
@@ -399,20 +480,30 @@ class TeamActivationService:
                 self.service.db.execute('ROLLBACK')
             raise
 
-    def _route(self, activation, order, run_id):
-        metadata = json.loads(order['metadata_json'])
+    def _route(self, activation, order, run_id, fallback_index=None):
+        metadata = json.loads(self.service._order(order['id'])['metadata_json'])
         existing = self.service.db.execute('SELECT route_id FROM routing_decisions WHERE run_id=?',(run_id,)).fetchone()
         if existing:
             return self.routes[existing['route_id']]
-        route = self.routes[metadata['routeId']]
+        if fallback_index is not None:
+            metadata = dict(metadata)
+            metadata['fallbackIndex'] = fallback_index
+            metadata['fallbackOfRunId'] = metadata.get('fallbackOfRunId') or run_id.rsplit(':',1)[0]+':'+str(int(run_id.rsplit(':',1)[1])-1)
+        chain = metadata.get('routeChain') or self.route_chain(activation['template_id'],metadata['memberId'])
+        route_id = chain[min(int(metadata.get('fallbackIndex',0)),len(chain)-1)] if metadata.get('fallbackOfRunId') else chain[0]
+        route = self.routes[route_id]
         harness = CliProviderExecutor.HARNESSES[route['id']]
+        columns = {row['name'] for row in self.service.db.execute('PRAGMA table_info(routing_decisions)')}
+        if {'fallback_of_run_id','fallback_index','fallback_reason','injected_failure'} <= columns:
+            insert = 'INSERT INTO routing_decisions(activation_id,run_id,work_order_id,member_id,route_id,gateway,provider,model,harness,fallback_executed,fallback_of_run_id,fallback_index,fallback_reason,injected_failure,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            values = (activation['id'],run_id,order['id'],metadata['memberId'],route['id'],route['gateway'],route['provider'],route['model'],harness,1 if metadata.get('fallbackOfRunId') else 0,metadata.get('fallbackOfRunId'),int(metadata.get('fallbackIndex',0)),metadata.get('fallbackReason'),1 if metadata.get('injectedFailure') else 0,utcnow())
+        else:
+            insert = 'INSERT INTO routing_decisions(activation_id,run_id,work_order_id,member_id,route_id,gateway,provider,model,harness,fallback_executed,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)'
+            values = (activation['id'],run_id,order['id'],metadata['memberId'],route['id'],route['gateway'],route['provider'],route['model'],harness,0,utcnow())
         self.service.db.execute('BEGIN IMMEDIATE')
         try:
-            self.service.db.execute(
-                'INSERT INTO routing_decisions(activation_id,run_id,work_order_id,member_id,route_id,gateway,provider,model,harness,fallback_executed,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                (activation['id'],run_id,order['id'],metadata['memberId'],route['id'],route['gateway'],route['provider'],route['model'],harness,0,utcnow()),
-            )
-            self._event('route-selected:'+run_id,activation['id'],'route-selected',order['worker'],order['id'],run_id,details={'routeId':route['id'],'provider':route['provider'],'model':route['model'],'harness':harness,'fallbackExecuted':False})
+            self.service.db.execute(insert,values)
+            self._event('route-selected:'+run_id,activation['id'],'route-selected',order['worker'],order['id'],run_id,details={'routeId':route['id'],'provider':route['provider'],'model':route['model'],'harness':harness,'fallbackExecuted':bool(metadata.get('fallbackOfRunId')),'fallbackIndex':metadata.get('fallbackIndex',0),'injectedFailure':bool(metadata.get('injectedFailure'))})
             self.service.db.execute('COMMIT')
             return route
         except Exception:
@@ -438,7 +529,7 @@ class TeamActivationService:
         if attempt > 1:
             task += '\nThis is a bounded retry after a failed attempt. Inspect existing partial work and finish it without resetting or deleting history.'
         return ('Work only in this assigned synthetic worktree. Modify only src/, tests/, docs/, or artifacts/. '
-                'Do not access other repositories, network services, credentials, or remotes. Do not run Git mutations, create agents, or use provider fallback. '+task)
+                'Do not access other repositories, network services, credentials, or remotes. Do not run Git mutations or create agents. '+task)
 
     def _validate_output(self, activation, order, worktree, response):
         member = json.loads(order['metadata_json'])['memberId']
@@ -466,7 +557,7 @@ class TeamActivationService:
             'workOrderId':order['id'],'runId':run['runId'],'attempt':run['attempt'],
             'memberId':metadata['memberId'],'worker':order['worker'],
             'route':{key:route[key] for key in ('id','gateway','provider','model')},
-            'fallbackExecuted':False,'response':clean(response,8000),'syntheticTests':tests,
+            'fallbackExecuted':bool(run.get('fallbackOfRunId')),'fallbackOfRunId':run.get('fallbackOfRunId'),'fallbackIndex':run.get('fallbackIndex',0),'fallbackReason':run.get('fallbackReason'),'injectedFailure':bool(run.get('injectedFailure')),'response':clean(response,8000),'syntheticTests':tests,
         }
         path.write_text(json.dumps(payload,indent=2,ensure_ascii=False),encoding='utf-8')
         return path
@@ -489,8 +580,107 @@ class TeamActivationService:
                 self.service.db.execute('ROLLBACK')
             raise
 
+    def _fallback_chain(self, activation, order, run):
+        metadata = json.loads(order['metadata_json'])
+        chain = metadata.get('routeChain') or self.route_chain(activation['template_id'],metadata['memberId'])
+        index = int(metadata.get('fallbackIndex',0)) if run.get('fallbackOfRunId') else 0
+        return chain,index
+
+    def _fallback_attempt(self, activation, order, run, exc):
+        chain,index = self._fallback_chain(activation,order,run)
+        if not isinstance(exc,ProviderExecutionError) or not exc.retryable or exc.category not in {'rate_limit','provider_5xx','timeout'}:
+            return None
+        if index + 1 >= len(chain):
+            return None
+        next_index = index + 1
+        next_route = self.routes[chain[next_index]]
+        previous_route = self.service.db.execute('SELECT route_id FROM routing_decisions WHERE run_id=?',(run['runId'],)).fetchone()
+        if previous_route is None:
+            raise ValueError('Fallback requires a recorded source route')
+        fallback_run = self.service.retry(run['runId'],order['worker'],lease_seconds=300)
+        self.service.db.execute('BEGIN IMMEDIATE')
+        try:
+            self.service.db.execute(
+                'INSERT INTO provider_fallbacks(activation_id,run_id,previous_run_id,from_route_id,to_route_id,fallback_index,reason,injected,created_at) VALUES(?,?,?,?,?,?,?,?,?)',
+                (activation['id'],fallback_run['runId'],run['runId'],previous_route['route_id'],next_route['id'],next_index,clean(f"{exc.category}: {exc}",500),1 if exc.injected else 0,utcnow()),
+            )
+            order = self.service._order(order['id'])
+            metadata = json.loads(order['metadata_json'])
+            metadata.update({'fallbackOfRunId':run['runId'],'fallbackIndex':next_index,'fallbackReason':clean(f'{exc.category}: {exc}',500),'injectedFailure':bool(exc.injected),'routeId':next_route['id']})
+            self.service.db.execute('UPDATE work_orders SET metadata_json=? WHERE id=?',(json.dumps(metadata,sort_keys=True),order['id']))
+            self._event('provider-fallback:'+fallback_run['runId'],activation['id'],'provider-fallback',order['worker'],order['id'],fallback_run['runId'],details={'fromRouteId':previous_route['route_id'],'toRouteId':next_route['id'],'fallbackIndex':next_index,'reason':metadata['fallbackReason'],'injected':bool(exc.injected)})
+            self.service.db.execute('COMMIT')
+            return fallback_run
+        except Exception:
+            if self.service.db.in_transaction:
+                self.service.db.execute('ROLLBACK')
+            raise
+
     def _run_current(self, activation, order):
         metadata = json.loads(order['metadata_json'])
+        if metadata.get('fallbackOfRunId') and not self.service.db.execute('SELECT 1 FROM runs WHERE work_order_id=? AND status IN (\'running\',\'waiting\',\'verification\')',(order['id'],)).fetchone():
+            fallback_exc = ProviderExecutionError(metadata.get('fallbackReason') or 'recorded fallback','rate_limit',True,None,bool(metadata.get('injectedFailure')))
+            fallback = self._fallback_attempt(activation,order,{'runId':metadata['fallbackOfRunId'],'fallbackOfRunId':metadata.get('fallbackOfRunId'),'fallbackIndex':metadata.get('fallbackIndex',0)},fallback_exc)
+            if fallback is None:
+                raise ActivationError('Recorded fallback is no longer executable within its bounded chain')
+            order = self.service._order(order['id'])
+            metadata = json.loads(order['metadata_json'])
+            run = fallback
+            attempt = fallback['attempt']
+            activation = self._activation(activation['id'])
+            route = self._route(activation,order,run['runId'],fallback_index=int(metadata.get('fallbackIndex',0)))
+            self.service.heartbeat(run['runId'],order['worker'],lease_seconds=300)
+            try:
+                worktree = self.git.worktree(metadata['branch'],metadata['worktree'],metadata['baseBranch'])
+                prompt = self._prompt(activation,order,attempt)
+                with Heartbeat(self.database,run['runId'],order['worker']):
+                    result = self.provider.execute(route,prompt,worktree,run['runId'])
+                self.service.heartbeat(run['runId'],order['worker'],lease_seconds=300)
+                verdict = self._validate_output(activation,order,worktree,result.text)
+                tests = self.git.tests(worktree)
+                artifact = self._artifact(activation,order,run,route,result.text,tests)
+                commit,changed = self.git.commit(worktree,f'{order["id"]} attempt {attempt}')
+                self.service.db.execute('BEGIN IMMEDIATE')
+                try:
+                    self._event('provider-executed:'+run['runId'],activation['id'],'provider-executed',order['worker'],order['id'],run['runId'],metadata['branch'],commit,verdict,{'routeId':route['id'],'changedPaths':changed,'fallbackExecuted':True,'fallbackIndex':metadata.get('fallbackIndex',0),'injectedFailure':bool(metadata.get('injectedFailure'))})
+                    self.service.db.execute('COMMIT')
+                except Exception:
+                    if self.service.db.in_transaction:
+                        self.service.db.execute('ROLLBACK')
+                    raise
+                self._complete(order,artifact)
+                activation = self._activation(activation['id'])
+                template = next(item for item in self.templates['templates'] if item['id'] == activation['template_id'])
+                if metadata['memberId'] == template['members'][0]['id']:
+                    details = json.loads(activation['details_json'])
+                    details['implementationBranch'] = metadata['branch']
+                    self.service.db.execute('BEGIN IMMEDIATE')
+                    try:
+                        self.service.db.execute('UPDATE team_activations SET details_json=?,updated_at=? WHERE id=?',(json.dumps(details,sort_keys=True),utcnow(),activation['id']))
+                        self._event('member-completed:'+run['runId'],activation['id'],'member-completed',order['worker'],order['id'],run['runId'],metadata['branch'],commit,verdict)
+                        self.service.db.execute('COMMIT')
+                    except Exception:
+                        if self.service.db.in_transaction:
+                            self.service.db.execute('ROLLBACK')
+                        raise
+                    activation = self._activation(activation['id'])
+                    self._new_order(activation,template['members'][1],activation['revision'],order['id'],metadata['branch'])
+                else:
+                    self._finish_activation(activation,'completed',order,run,metadata['branch'],commit,verdict or 'PASS')
+                return self.activation_status(activation['id'])
+            except Exception as exc:
+                reason = clean(exc,500)
+                self.service.fail(order['id'],order['worker'],'provider_or_verification_failure',reason)
+                fallback = self._fallback_attempt(activation,order,run,exc)
+                if fallback is not None:
+                    order = self.service._order(order['id'])
+                    metadata = json.loads(order['metadata_json'])
+                    self._run_current(activation,order)
+                    return self.activation_status(activation['id'])
+                if attempt >= metadata.get('maxAttempts',3):
+                    self._finish_activation(activation,'failed',order,run,metadata['branch'],None,None)
+                    return self.activation_status(activation['id'])
+                raise
         template = next(item for item in self.templates['templates'] if item['id'] == activation['template_id'])
         max_attempts = template['maxAttempts']
         latest = self.service.db.execute('SELECT * FROM runs WHERE work_order_id=? ORDER BY attempt_number DESC LIMIT 1',(order['id'],)).fetchone()
@@ -508,12 +698,17 @@ class TeamActivationService:
         while attempt <= max_attempts:
             if resume_active:
                 resume_active = False
-            elif run is None:
+            elif run is None or run.get('runId') is None:
                 run = self.service.claim(order['id'],order['worker'],lease_seconds=300,max_attempts=max_attempts)
             else:
-                run = self.service.retry(run['runId'],order['worker'],lease_seconds=300)
+                latest_run = self.service.db.execute('SELECT status FROM runs WHERE id=?',(run['runId'],)).fetchone()
+                if latest_run is None or latest_run['status'] in {'running','waiting','verification'}:
+                    pass
+                else:
+                    run = self.service.retry(run['runId'],order['worker'],lease_seconds=300)
             activation = self._activation(activation['id'])
-            route = self._route(activation,order,run['runId'])
+            current_metadata = json.loads(self.service._order(order['id'])['metadata_json'])
+            route = self._route(activation,order,run['runId'],fallback_index=int(current_metadata.get('fallbackIndex',0)) if current_metadata.get('fallbackOfRunId') else None)
             self.service.heartbeat(run['runId'],order['worker'],lease_seconds=300)
             try:
                 worktree = self.git.worktree(metadata['branch'],metadata['worktree'],metadata['baseBranch'])
@@ -527,7 +722,7 @@ class TeamActivationService:
                 commit,changed = self.git.commit(worktree,f'{order["id"]} attempt {attempt}')
                 self.service.db.execute('BEGIN IMMEDIATE')
                 try:
-                    self._event('provider-executed:'+run['runId'],activation['id'],'provider-executed',order['worker'],order['id'],run['runId'],metadata['branch'],commit,verdict,{'routeId':route['id'],'changedPaths':changed,'fallbackExecuted':False})
+                    self._event('provider-executed:'+run['runId'],activation['id'],'provider-executed',order['worker'],order['id'],run['runId'],metadata['branch'],commit,verdict,{'routeId':route['id'],'changedPaths':changed,'fallbackExecuted':bool(run.get('fallbackOfRunId')),'fallbackIndex':run.get('fallbackIndex',0),'injectedFailure':bool(run.get('injectedFailure'))})
                     self.service.db.execute('COMMIT')
                 except Exception:
                     if self.service.db.in_transaction:
@@ -567,12 +762,17 @@ class TeamActivationService:
                 self.service.fail(order['id'],order['worker'],'provider_or_verification_failure',reason)
                 self.service.db.execute('BEGIN IMMEDIATE')
                 try:
-                    self._event('attempt-failed:'+run['runId'],activation['id'],'attempt-failed',order['worker'],order['id'],run['runId'],metadata['branch'],None,None,{'reason':reason,'routeId':route['id'],'fallbackExecuted':False})
+                    self._event('attempt-failed:'+run['runId'],activation['id'],'attempt-failed',order['worker'],order['id'],run['runId'],metadata['branch'],None,None,{'reason':reason,'routeId':route['id'],'fallbackExecuted':bool(run.get('fallbackOfRunId')),'fallbackIndex':run.get('fallbackIndex',0),'retryableProviderFailure':bool(getattr(exc,'retryable',False)),'providerCategory':getattr(exc,'category',None),'injectedFailure':bool(getattr(exc,'injected',False))})
                     self.service.db.execute('COMMIT')
                 except Exception:
                     if self.service.db.in_transaction:
                         self.service.db.execute('ROLLBACK')
                     raise
+                fallback = self._fallback_attempt(activation,order,run,exc)
+                if fallback is not None:
+                    run = fallback
+                    attempt = fallback['attempt']
+                    continue
                 if attempt >= max_attempts:
                     self._finish_activation(activation,'failed',order,run,metadata['branch'],None,None)
                     return self.activation_status(activation['id'])
@@ -627,7 +827,11 @@ class TeamActivationService:
         activation = self._activation(activation_id)
         activation.pop('details_json',None)
         events = [dict(row) for row in self.service.db.execute('SELECT id,event_type,actor,work_order_id,run_id,branch_name,commit_sha,verdict,created_at FROM team_events WHERE activation_id=? ORDER BY id',(activation_id,))]
-        routes = [dict(row) for row in self.service.db.execute('SELECT run_id,work_order_id,member_id,route_id,gateway,provider,model,harness,fallback_executed,created_at FROM routing_decisions WHERE activation_id=? ORDER BY id',(activation_id,))]
+        columns = {row['name'] for row in self.service.db.execute('PRAGMA table_info(routing_decisions)')}
+        selected = 'run_id,work_order_id,member_id,route_id,gateway,provider,model,harness,fallback_executed,created_at'
+        if 'fallback_of_run_id' in columns:
+            selected = 'run_id,work_order_id,member_id,route_id,gateway,provider,model,harness,fallback_executed,fallback_of_run_id,fallback_index,fallback_reason,injected_failure,created_at'
+        routes = [dict(row) for row in self.service.db.execute(f'SELECT {selected} FROM routing_decisions WHERE activation_id=? ORDER BY id',(activation_id,))]
         return {'activation':activation,'events':events,'routingDecisions':routes}
 
 

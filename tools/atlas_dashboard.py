@@ -192,14 +192,27 @@ def controls_page(service):
     body += '</tbody></table></div>'
     team = service.team_status()
     if team['available']:
-        body += '<h2>Activate M4 teams in the sandbox</h2><p class="muted">Execution targets, worktrees, branches, commits, and generated evidence are confined to '+e(service.sandbox_repo)+'. Each attempt records its primary provider route; no fallback is executed.</p>'
+        body += '<h2>Activate M4 teams in the sandbox</h2><p class="muted">Execution targets, worktrees, branches, commits, and generated evidence are confined to '+e(service.sandbox_repo)+'. Each attempt records its route; retryable rate-limit/5xx/timeout failures may advance only within the configured bounded chain.</p>'
         body += '<form method="post" action="/control/team-activate">'+request_field()+'<label>Team template <select name="template_id">'+''.join('<option value="'+e(item)+'">'+e(item)+'</option>' for item in ('implementation-review','implementation-test','research-review'))+'</select></label> <button type="submit">Activate synthetic team</button></form>'
         body += '<h3>Team activations</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Template</th><th>Status</th><th>Revision</th><th>Next work order</th><th>Updated</th></tr></thead><tbody>'
         for activation in team['activations']:
             body += '<tr><td>'+e(activation['id'])+'</td><td>'+e(activation['template_id'])+'</td><td>'+e(activation['status'])+'</td><td>'+e(activation['revision'])+'</td><td>'+e(activation['next_work_order_id'])+'</td><td>'+e(activation['updated_at'])+'</td></tr>'
-        body += '</tbody></table></div><h3>Per-run provider routing decisions</h3><div class="scroll"><table><thead><tr><th>Run</th><th>Member</th><th>Route</th><th>Provider</th><th>Model</th><th>Harness</th><th>Fallback executed</th><th>Created</th></tr></thead><tbody>'
+        body += '</tbody></table></div><h3>Per-run provider routing decisions</h3><div class="scroll"><table><thead><tr><th>Run</th><th>Member</th><th>Route</th><th>Provider</th><th>Model</th><th>Harness</th><th>Fallback executed</th><th>Fallback of</th><th>Index</th><th>Injected</th><th>Created</th></tr></thead><tbody>'
         for route in team['routingDecisions']:
-            body += '<tr><td>'+e(route['run_id'])+'</td><td>'+e(route['member_id'])+'</td><td>'+e(route['route_id'])+'</td><td>'+e(route['provider'])+'</td><td>'+e(route['model'])+'</td><td>'+e(route['harness'])+'</td><td>'+e(route['fallback_executed'])+'</td><td>'+e(route['created_at'])+'</td></tr>'
+            body += '<tr><td>'+e(route['run_id'])+'</td><td>'+e(route['member_id'])+'</td><td>'+e(route['route_id'])+'</td><td>'+e(route['provider'])+'</td><td>'+e(route['model'])+'</td><td>'+e(route['harness'])+'</td><td>'+e(route['fallback_executed'])+'</td><td>'+e(route.get('fallback_of_run_id'))+'</td><td>'+e(route.get('fallback_index'))+'</td><td>'+e(route.get('injected_failure'))+'</td><td>'+e(route['created_at'])+'</td></tr>'
+        body += '</tbody></table></div><h3>Provider fallback lineage</h3><div class="scroll"><table><thead><tr><th>Activation</th><th>Run</th><th>Previous run</th><th>From</th><th>To</th><th>Index</th><th>Injected</th><th>Reason</th><th>Created</th></tr></thead><tbody>'
+        for item in team['providerFallbacks']:
+            body += '<tr><td>'+e(item['activation_id'])+'</td><td>'+e(item['run_id'])+'</td><td>'+e(item['previous_run_id'])+'</td><td>'+e(item['from_route_id'])+'</td><td>'+e(item['to_route_id'])+'</td><td>'+e(item['fallback_index'])+'</td><td>'+e(item['injected'])+'</td><td>'+e(item['reason'])+'</td><td>'+e(item['created_at'])+'</td></tr>'
+        body += '</tbody></table></div><h2>Bounded route policies</h2><p class="muted">Owner edits only select a bounded ordered subset of the configured member chain. No new provider, model, endpoint, credential, account, or route is accepted.</p>'
+        body += '<h3>Current policies</h3><div class="scroll"><table><thead><tr><th>Template</th><th>Member</th><th>Chain</th><th>Updated by</th><th>Updated</th></tr></thead><tbody>'
+        for policy in team['routePolicies']['policies']:
+            body += '<tr><td>'+e(policy['template_id'])+'</td><td>'+e(policy['member_id'])+'</td><td>'+e(policy['chain_json'])+'</td><td>'+e(policy['updated_by'])+'</td><td>'+e(policy['updated_at'])+'</td></tr>'
+        body += '</tbody></table></div><h3>Update policy</h3><form method="post" action="/control/route-policy">'+request_field()
+        body += '<label>Template <select name="template_id">'+''.join('<option value="'+e(item)+'">'+e(item)+'</option>' for item in ('implementation-review','implementation-test','research-review'))+'</select></label> '
+        body += '<label>Member <input name="member_id" maxlength="64" value="implementer"></label> <label>Chain <input name="chain" size="80" maxlength="500" value="codex-gpt-6-luna,openclaw-nemotron"></label> <button type="submit">Save bounded chain</button></form>'
+        body += '<h3>Policy events</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Request</th><th>Owner</th><th>Template</th><th>Member</th><th>Chain</th><th>Idempotent</th><th>Created</th></tr></thead><tbody>'
+        for event in team['routePolicies']['events']:
+            body += '<tr><td>'+e(event['id'])+'</td><td>'+e(event['request_id'])+'</td><td>'+e(event['owner'])+'</td><td>'+e(event['template_id'])+'</td><td>'+e(event['member_id'])+'</td><td>'+e(event['chain_json'])+'</td><td>'+e(event['idempotent'])+'</td><td>'+e(event['created_at'])+'</td></tr>'
         body += '</tbody></table></div>'
     return layout('Owner controls',body,True,status['claimingPaused'])
 
@@ -235,8 +248,19 @@ class DashboardService:
         if not self.controls_enabled or self.sandbox_repo is None or not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='team_activations'").fetchone():
             return {'available':False,'activations':[],'routingDecisions':[]}
         activations = rows(self.db,'SELECT id,template_id,status,revision,max_revisions,next_work_order_id,base_branch,updated_at,completed_at FROM team_activations ORDER BY created_at DESC LIMIT 20')
-        decisions = rows(self.db,'SELECT run_id,work_order_id,member_id,route_id,provider,model,harness,fallback_executed,created_at FROM routing_decisions ORDER BY id DESC LIMIT 50')
-        return {'available':True,'activations':activations,'routingDecisions':decisions}
+        columns = {row['name'] for row in self.db.execute('PRAGMA table_info(routing_decisions)')}
+        selected = 'run_id,work_order_id,member_id,route_id,provider,model,harness,fallback_executed,created_at'
+        if 'fallback_of_run_id' in columns:
+            selected = 'run_id,work_order_id,member_id,route_id,provider,model,harness,fallback_executed,fallback_of_run_id,fallback_index,fallback_reason,injected_failure,created_at'
+        decisions = rows(self.db,f'SELECT {selected} FROM routing_decisions ORDER BY id DESC LIMIT 50')
+        fallbacks = []
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='provider_fallbacks'").fetchone():
+            fallbacks = rows(self.db,'SELECT activation_id,run_id,previous_run_id,from_route_id,to_route_id,fallback_index,reason,injected,created_at FROM provider_fallbacks ORDER BY id DESC LIMIT 50')
+        policies = {'policies':[],'events':[]}
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='team_route_policies'").fetchone():
+            policies['policies'] = rows(self.db,'SELECT template_id,member_id,chain_json,updated_at,updated_by FROM team_route_policies ORDER BY template_id,member_id')
+            policies['events'] = rows(self.db,'SELECT id,request_id,action,owner,template_id,member_id,chain_json,idempotent,created_at FROM route_policy_events ORDER BY id DESC LIMIT 50')
+        return {'available':True,'activations':activations,'routingDecisions':decisions,'providerFallbacks':fallbacks,'routePolicies':policies}
 
     def start_team(self, template_id, request_id):
         if not self.controls_enabled or self.sandbox_repo is None:
@@ -370,7 +394,7 @@ def make_server(service: DashboardService, host: str, port: int):
             return {key:values[0] for key,values in parsed.items()}
 
         def do_POST(self):
-            actions = {'/control/create','/control/cancel','/control/retry','/control/pause','/control/resume','/control/team-activate'}
+            actions = {'/control/create','/control/cancel','/control/retry','/control/pause','/control/resume','/control/team-activate','/control/route-policy'}
             if self.path not in actions:
                 self._read_only()
                 return
@@ -387,10 +411,21 @@ def make_server(service: DashboardService, host: str, port: int):
                     fields = self._control_fields({'request_id','run_id'})
                 elif self.path == '/control/team-activate':
                     fields = self._control_fields({'request_id','template_id'})
+                elif self.path == '/control/route-policy':
+                    fields = self._control_fields({'request_id','template_id','member_id','chain'})
                 else:
                     fields = self._control_fields({'request_id'})
                 if self.path == '/control/team-activate':
                     result = service.start_team(fields['template_id'],fields['request_id'])
+                    self._control_json(200,{'owner':'gateway-owner','result':result})
+                    return
+                if self.path == '/control/route-policy':
+                    chain = [item.strip() for item in fields['chain'].split(',') if item.strip()]
+                    controls = service.controls()
+                    try:
+                        result = controls.set_route_policy(fields['template_id'],fields['member_id'],chain,fields['request_id'])
+                    finally:
+                        controls.close()
                     self._control_json(200,{'owner':'gateway-owner','result':result})
                     return
                 controls = service.controls()

@@ -99,7 +99,7 @@ class ControlPlaneService:
         valid_request_id(request_id)
         if owner != CONTROL_OWNER:
             raise PermissionError('Only the configured gateway owner may perform owner controls')
-        if action not in {'create','cancel','retry','pause','resume'}:
+        if action not in {'create','cancel','retry','pause','resume','route-policy'}:
             raise ValueError('Unsupported owner control action')
         result = dict(result)
         result['idempotent'] = bool(idempotent)
@@ -118,6 +118,54 @@ class ControlPlaneService:
         if self._has_table('owner_control_events'):
             events = [dict(row) for row in self.db.execute('SELECT id,request_id,action,owner,target_id,run_id,work_order_id,idempotent,created_at FROM owner_control_events ORDER BY id DESC LIMIT 50')]
         return {'claimingPaused':self._claiming_paused(),'events':events}
+
+    def set_route_policy(self, owner, request_id, template_id, member_id, chain):
+        if owner != CONTROL_OWNER:
+            raise PermissionError('Only the configured gateway owner may change route policies')
+        if not isinstance(chain,list) or not chain or len(chain) > 3 or len(set(chain)) != len(chain) or any(not isinstance(item,str) for item in chain):
+            raise ValueError('Route chain must be a bounded list of unique route IDs')
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            existing = self._owner_request(request_id,'route-policy')
+            if existing is not None:
+                self.db.execute('COMMIT')
+                return existing
+            if not self._has_table('team_route_policies'):
+                raise ValueError('Route policies require schema 005')
+            catalog = json.loads(Path('config/atlas2/model-routing.json').read_text(encoding='utf-8-sig')) if Path('config/atlas2/model-routing.json').is_file() else None
+            from atlas_team_routing import load_json, validate_team_templates
+            templates = load_json(Path('config/atlas2/team-templates.json'))
+            validate_team_templates(templates, load_json(Path('config/atlas2/model-routing.json')))
+            template = next((item for item in templates['templates'] if item['id'] == template_id),None)
+            member = next((item for item in template['members'] if item['id'] == member_id),None) if template else None
+            if template is None or member is None:
+                raise ValueError('Unknown template member')
+            allowed = member['routes'][:member['maxFallbacks']+1]
+            if any(item not in allowed for item in chain) or len(chain) > len(allowed):
+                raise ValueError('Route chain must stay inside the configured bounded member chain')
+            chain_json = j(chain)
+            now = utcnow()
+            self.db.execute('INSERT INTO team_route_policies(template_id,member_id,chain_json,updated_at,updated_by) VALUES(?,?,?,?,?) ON CONFLICT(template_id,member_id) DO UPDATE SET chain_json=excluded.chain_json,updated_at=excluded.updated_at,updated_by=excluded.updated_by',(template_id,member_id,chain_json,now,owner))
+            self.db.execute('INSERT INTO route_policy_events(request_id,action,owner,template_id,member_id,chain_json,idempotent,created_at) VALUES(?,?,?,?,?,?,0,?)',(request_id,'updated',owner,template_id,member_id,chain_json,now))
+            result = {'templateId':template_id,'memberId':member_id,'chain':chain,'updatedBy':owner}
+            self._record_owner_control(request_id,'route-policy',owner,f'{template_id}:{member_id}',None,None,result,details={'chain':chain})
+            self.db.execute('COMMIT')
+            result['idempotent'] = False
+            result['requestId'] = request_id
+            return result
+        except Exception:
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK')
+            raise
+
+    def route_policy_status(self):
+        policies = []
+        events = []
+        if self._has_table('team_route_policies'):
+            policies = [dict(row) for row in self.db.execute('SELECT template_id,member_id,chain_json,updated_at,updated_by FROM team_route_policies ORDER BY template_id,member_id')]
+        if self._has_table('route_policy_events'):
+            events = [dict(row) for row in self.db.execute('SELECT id,request_id,action,owner,template_id,member_id,chain_json,idempotent,created_at FROM route_policy_events ORDER BY id DESC LIMIT 50')]
+        return {'policies':policies,'events':events}
 
     def create_work_order(self, raw, manage_transaction=True, acting_owner=None, request_id=None):
         normalized = validate_work_order(raw)

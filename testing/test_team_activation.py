@@ -21,7 +21,7 @@ from atlas_control_plane import apply_schema
 from atlas_dashboard import DashboardService, make_server
 from atlas_team_activation import CliProviderExecutor, ProviderExecutionError, ProviderResult, SandboxGit, TeamActivationService
 
-SCHEMAS = [ROOT/'schema'/'atlas2-m1'/name for name in ('001_control_plane.sql','002_run_coordination.sql','003_owner_controls.sql','004_team_activation.sql')]
+SCHEMAS = [ROOT/'schema'/'atlas2-m1'/name for name in ('001_control_plane.sql','002_run_coordination.sql','003_owner_controls.sql','004_team_activation.sql','005_provider_failover.sql')]
 
 
 def request_id():
@@ -240,7 +240,7 @@ class TeamActivationTests(unittest.TestCase):
         apply_schema(prerequisite,SCHEMAS[2])
         apply_schema(prerequisite,SCHEMAS[3])
         migrations = [row[0] for row in self.service.service.db.execute('SELECT version FROM schema_migrations ORDER BY version')]
-        self.assertEqual(migrations,['001','002','003','004'])
+        self.assertEqual(migrations,['001','002','003','004','005'])
 
 
 class TeamActivationHttpTests(unittest.TestCase):

@@ -1,0 +1,19 @@
+{
+  "milestone": "ATLAS2-M7",
+  "scope": "disposable-synthetic only",
+  "providerFallback": {
+    "allowed": true,
+    "retryableCategories": ["rate_limit", "provider_5xx", "timeout"],
+    "hardWalls": ["hard_quota", "auth", "permission", "invalid_output", "exhausted_chain"],
+    "newAccounts": false,
+    "newKeys": false,
+    "credentialStorageChanges": false,
+    "unauthorizedEndpoints": false,
+    "production": false,
+    "realRepositories": false,
+    "clearcoat": false,
+    "fieldVault": false,
+    "notifications": false
+  },
+  "dashboardBoundary": "localhost-only owner controls; GET projection plus bounded POST controls; no external listener"
+}

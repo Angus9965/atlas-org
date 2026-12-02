@@ -104,5 +104,15 @@ class OwnerControls:
     def resume(self, request_id):
         return self.service.set_claiming_paused(self.owner,False,request_id)
 
+    def set_route_policy(self, template_id, member_id, chain, request_id):
+        if not isinstance(chain,list) or not chain or len(chain) > 3 or any(not isinstance(item,str) or not item.strip() or len(item) > 64 for item in chain):
+            raise ValueError('Route chain must be one to three bounded route IDs')
+        if len(set(chain)) != len(chain):
+            raise ValueError('Route chain IDs must be unique')
+        return self.service.set_route_policy(self.owner,request_id,template_id,member_id,chain)
+
+    def route_policy_status(self):
+        return self.service.route_policy_status()
+
     def status(self):
         return self.service.owner_control_status()
