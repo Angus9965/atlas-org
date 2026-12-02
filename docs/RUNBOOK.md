@@ -454,3 +454,24 @@ Open `http://127.0.0.1:18790/controls`. The dashboard process is the authorizati
 - Pause blocks new claims/retries; reads and cancellation remain available. Resume restores claiming.
 
 Every unique request appends a gateway-owner event. Repeating the same request ID returns its stored result without another event. Run `python -B -m unittest testing.test_owner_controls -v` for focused verification.
+
+## 14. M6 sandbox team activation
+
+Use only `C:\ATLAS\sandbox-repo`, the dedicated synthetic repository with no remote. Create a consistent protected backup and apply schema 004 after 001–003:
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_control_plane.py apply-schema --db C:\ATLAS\state\atlas-control-plane.db --schema C:\ATLAS\org\schema\atlas2-m1\004_team_activation.sql
+python -B C:\ATLAS\org\tools\atlas_control_plane.py integrity --db C:\ATLAS\state\atlas-control-plane.db --output <new-protected-report.json>
+```
+
+Start the dashboard with the explicit sandbox target:
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_dashboard.py serve --db C:\ATLAS\state\atlas-control-plane.db --host 127.0.0.1 --port 18790 --synthetic-workspace C:\ATLAS\workspaces\atlas-synthetic-onboarding --sandbox-repo C:\ATLAS\sandbox-repo
+```
+
+Use **Activate M4 teams in the sandbox** on `/controls`. Activation runs asynchronously; activation state and per-run provider routing decisions appear below the form. Every execution target, worktree, branch, commit, and generated artifact must remain inside the sandbox. ATLAS org is implementation code only and is never a team execution target.
+
+CLI activation/resume/status is available through `tools/atlas_team_activation.py activate|run|status` with `--db`, `--sandbox`, and the appropriate `--template`, `--activation`, or `--request-id`. Live execution uses Bifrost Responses/chat adapters and the exact M4 route/model assignments: OpenAI `gpt-6-luna` and configured NVIDIA Mistral/Nemotron models. Existing credentials are used only in memory. Retries use the same route; no fallback is executed.
+
+Run `python -B -m unittest testing.test_team_activation -v` for scripted-provider tests with real temporary M2/Git state. Preserve failed worktrees and every branch/commit/event; do not reset or clean them.

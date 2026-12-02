@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "milestone": "ATLAS2-M6",
+  "implementationRepository": "C:\\ATLAS\\org",
+  "executionRepository": "C:\\ATLAS\\sandbox-repo",
+  "sandboxInitialCommit": "653b857b1b7809470f5d7c0b2f59337357b6030e",
+  "schemaMigration": "004",
+  "schemaChecksum": "A2E737C3811593911A86F114F209B3EF9A669DDB819B9A68C21F26DB91D01223",
+  "m2ClaimHeartbeatRetryUsed": true,
+  "realWorktreesBranchesAndCommitsRequired": true,
+  "immutableRoutingDecisionPerRun": true,
+  "directBifrostAdapters": true,
+  "codexRoute": "gpt-6-luna",
+  "nvidiaChatModels": [
+    "mistralai/mistral-large-4-1t-a52b",
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+  ],
+  "providerFailoverExecuted": false,
+  "credentialChangesImplemented": false,
+  "credentialsPersistedToSandbox": false,
+  "realRepositoryTargetsEnabled": false,
+  "sandboxRemoteAllowed": false,
+  "dashboardDirectSqlWrites": false,
+  "localhostProcessIsAuthorizationBoundary": true,
+  "clearcoatOrFieldVaultChangesImplemented": false,
+  "legacyJsonModified": false,
+  "hostedCiClaimed": false,
+  "m7Started": false
+}

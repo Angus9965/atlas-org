@@ -165,3 +165,11 @@ Preserve the protected pre-003 backup, current database/WAL, all owner-control e
 `control_state` records whether claiming is paused; `owner_control_events` is the append-only action history. If claiming is paused, reads and cancellation remain available but new claims/retries stay blocked until an explicit localhost resume. After an interrupted retry, inspect `retry_of_run_id` and request IDs before taking another action; a repeated request ID returns its stored result without a second attempt.
 
 Stop the dashboard before database recovery. Restore and verify the database first, then restart only on loopback with the configured synthetic root. The localhost process boundary is not remote authentication and must not be exposed through a proxy or tunnel. No production execution, real provider failover, credential change, real-repository activation, or Clearcoat/FieldVault recovery is authorized by M5.
+
+## 13. M6 activation recovery
+
+Stop activation executors and the dashboard before recovery. Preserve the protected pre-004 backup, database/WAL, all sandbox worktrees/branches/commits, and every run/event. Verify schema 004 checksum, `integrity_check`, foreign keys, evidence rehash, and the absence of sandbox remotes before resuming.
+
+`team_activations.next_work_order_id` identifies the next member. Completed members advance without rerunning; active runs resume on the same run/route; failed attempts use bounded M2 retry on the same primary route; reviewer rejection creates bounded rework with the recorded feedback. `routing_decisions.run_id` is unique and prevents duplicate route records on resume.
+
+Never reset, clean, delete, or rewrite failed worktrees or attempts to make activation appear successful. Provider output outside `src/`, `tests/`, `docs/`, or `artifacts/` remains uncommitted as containment evidence. Recovery never targets ATLAS org, Clearcoat, FieldVault, another real repository, credentials, production, or provider failover. M7 remains unauthorized.

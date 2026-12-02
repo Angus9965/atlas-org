@@ -196,3 +196,13 @@ M5 adds schema 003 with durable `claiming_paused` state and append-only `owner_c
 Creation is limited to routine disposable-synthetic work inside a configured synthetic root and never claims or executes work. Cancellation is idempotent. Retry preserves `retry_of_run_id`, original attempts, and max-attempt limits. Pause blocks new claims/retries but not reads or cancellation. Unique request IDs plus transactional state checks provide idempotency and concurrent-race safety; each unique control request records gateway-owner attribution.
 
 The authorization boundary is the localhost dashboard process itself: loopback binding and peer, exact local Host header, matching same-origin Origin, same-origin Fetch Site when present, bounded form bodies, and action-specific fields. This is not remote authentication. No proxy, tunnel, port forward, external listener, production execution, real provider failover, credential change, real-repository team activation, or Clearcoat/FieldVault operation is provided.
+
+## ATLAS 2.0 M6 sandbox team activation
+
+M6 implements the three M4 templates as end-to-end member workflows against only `C:\ATLAS\sandbox-repo`, an independent synthetic Git repository with no remote. Implementation remains in ATLAS org; no team run targets org or any real application. Member work occurs in repository-local worktrees and branches, with synthetic tests, nonempty M2 evidence, and real commits for implementation, research, review, and test results.
+
+Schema 004 stores activation state, append-only team events, and one immutable routing decision per M2 run. Live execution uses already-configured Bifrost Responses/chat adapters on the M4 primary routes and exact configured model IDs: OpenAI `gpt-6-luna` through Responses, and NVIDIA Mistral/Nemotron through chat completions. Existing credentials are used only in memory. Each retry records the same route with `fallback_executed = 0`; provider failover is not implemented or permitted.
+
+M2 claim/heartbeat/retry governs each member. Provider failures retry on the same route within `max_attempts`. Reviewer rejection creates a bounded new implementation/review revision with feedback. Independent member evidence is hashed by M2 and real branch/commit evidence is linked in team events.
+
+The M5 dashboard can start activations asynchronously and expose allowlisted activation/routing state through the same localhost authorization boundary. Tests use scripted providers and real temporary M2/Git state. No credential change, new provider account, external repository, production target, or Clearcoat/FieldVault operation is provided. M7 provider failover and notification channels remain unauthorized.

@@ -10,12 +10,14 @@ import ipaddress
 import json
 import os
 import sqlite3
+import threading
 import uuid
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlparse, parse_qs
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from atlas_owner_controls import OwnerControls
+from atlas_team_activation import TeamActivationService, DEFAULT_SANDBOX
 
 STATUS_VALUES = {'draft','awaiting_approval','ready','running','waiting','blocked','verification','completed','failed','cancelled'}
 ALLOWED_EVENT_TYPES = {'blocked','cancelled','failed','heartbeat','started','completed','verification','lease_expired','owner-control'}
@@ -188,14 +190,31 @@ def controls_page(service):
     for event in status['events']:
         body += '<tr><td>'+e(event['id'])+'</td><td>'+e(event['action'])+'</td><td>'+e(event['owner'])+'</td><td>'+e(event['request_id'])+'</td><td>'+e(event['run_id'])+'</td><td>'+e(event['work_order_id'])+'</td><td>'+e(event['idempotent'])+'</td><td>'+e(event['created_at'])+'</td></tr>'
     body += '</tbody></table></div>'
+    team = service.team_status()
+    if team['available']:
+        body += '<h2>Activate M4 teams in the sandbox</h2><p class="muted">Execution targets, worktrees, branches, commits, and generated evidence are confined to '+e(service.sandbox_repo)+'. Each attempt records its primary provider route; no fallback is executed.</p>'
+        body += '<form method="post" action="/control/team-activate">'+request_field()+'<label>Team template <select name="template_id">'+''.join('<option value="'+e(item)+'">'+e(item)+'</option>' for item in ('implementation-review','implementation-test','research-review'))+'</select></label> <button type="submit">Activate synthetic team</button></form>'
+        body += '<h3>Team activations</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Template</th><th>Status</th><th>Revision</th><th>Next work order</th><th>Updated</th></tr></thead><tbody>'
+        for activation in team['activations']:
+            body += '<tr><td>'+e(activation['id'])+'</td><td>'+e(activation['template_id'])+'</td><td>'+e(activation['status'])+'</td><td>'+e(activation['revision'])+'</td><td>'+e(activation['next_work_order_id'])+'</td><td>'+e(activation['updated_at'])+'</td></tr>'
+        body += '</tbody></table></div><h3>Per-run provider routing decisions</h3><div class="scroll"><table><thead><tr><th>Run</th><th>Member</th><th>Route</th><th>Provider</th><th>Model</th><th>Harness</th><th>Fallback executed</th><th>Created</th></tr></thead><tbody>'
+        for route in team['routingDecisions']:
+            body += '<tr><td>'+e(route['run_id'])+'</td><td>'+e(route['member_id'])+'</td><td>'+e(route['route_id'])+'</td><td>'+e(route['provider'])+'</td><td>'+e(route['model'])+'</td><td>'+e(route['harness'])+'</td><td>'+e(route['fallback_executed'])+'</td><td>'+e(route['created_at'])+'</td></tr>'
+        body += '</tbody></table></div>'
     return layout('Owner controls',body,True,status['claimingPaused'])
 
 
 class DashboardService:
-    def __init__(self, database: Path, synthetic_workspace: Path | None = None, controls_enabled: bool = False):
+    def __init__(self, database: Path, synthetic_workspace: Path | None = None, controls_enabled: bool = False,
+                 sandbox_repo: Path | None = None, team_provider=None, run_teams_async: bool = True):
         self.database = Path(database).resolve()
         self.synthetic_workspace = Path(synthetic_workspace).resolve() if synthetic_workspace is not None else None
         self.controls_enabled = bool(controls_enabled and self.synthetic_workspace is not None)
+        self.sandbox_repo = Path(sandbox_repo).resolve() if sandbox_repo is not None else None
+        self.team_provider = team_provider
+        self.run_teams_async = run_teams_async
+        self.team_threads = {}
+        self.team_lock = threading.Lock()
         self.db = connect_readonly(database)
 
     def control_status(self):
@@ -211,6 +230,47 @@ class DashboardService:
         if not self.controls_enabled:
             raise PermissionError('Owner controls are not enabled for this dashboard service')
         return OwnerControls(self.database,self.synthetic_workspace)
+
+    def team_status(self):
+        if not self.controls_enabled or self.sandbox_repo is None or not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='team_activations'").fetchone():
+            return {'available':False,'activations':[],'routingDecisions':[]}
+        activations = rows(self.db,'SELECT id,template_id,status,revision,max_revisions,next_work_order_id,base_branch,updated_at,completed_at FROM team_activations ORDER BY created_at DESC LIMIT 20')
+        decisions = rows(self.db,'SELECT run_id,work_order_id,member_id,route_id,provider,model,harness,fallback_executed,created_at FROM routing_decisions ORDER BY id DESC LIMIT 50')
+        return {'available':True,'activations':activations,'routingDecisions':decisions}
+
+    def start_team(self, template_id, request_id):
+        if not self.controls_enabled or self.sandbox_repo is None:
+            raise PermissionError('Team activation is not enabled for this dashboard service')
+        activation = TeamActivationService(self.database,self.sandbox_repo,provider=self.team_provider)
+        try:
+            created = activation.create_activation(template_id,request_id)
+        finally:
+            activation.close()
+        activation_id = created['activation']['id']
+        if not self.run_teams_async:
+            activation = TeamActivationService(self.database,self.sandbox_repo,provider=self.team_provider)
+            try:
+                activation.run_activation(activation_id)
+            finally:
+                activation.close()
+            created['executionStarted'] = True
+            return created
+        with self.team_lock:
+            existing = self.team_threads.get(activation_id)
+            if existing is not None and existing.is_alive():
+                created['executionStarted'] = False
+                return created
+            def execute():
+                runner = TeamActivationService(self.database,self.sandbox_repo,provider=self.team_provider)
+                try:
+                    runner.run_activation(activation_id)
+                finally:
+                    runner.close()
+            thread = threading.Thread(target=execute,daemon=True,name=f'atlas-{activation_id}')
+            self.team_threads[activation_id] = thread
+            thread.start()
+        created['executionStarted'] = True
+        return created
 
 
 def make_server(service: DashboardService, host: str, port: int):
@@ -232,7 +292,8 @@ def make_server(service: DashboardService, host: str, port: int):
         def do_GET(self):
             if self.path == '/health':
                 status = service.control_status()
-                self._send(200,json.dumps({'status':'ok','readOnly':not service.controls_enabled,'controlsEnabled':service.controls_enabled,'claimingPaused':status['claimingPaused']}),'application/json; charset=utf-8')
+                team = service.team_status()
+                self._send(200,json.dumps({'status':'ok','readOnly':not service.controls_enabled,'controlsEnabled':service.controls_enabled,'teamActivationEnabled':team['available'],'claimingPaused':status['claimingPaused']}),'application/json; charset=utf-8')
                 return
             if self.path == '/':
                 self._send(200,overview(service))
@@ -309,7 +370,7 @@ def make_server(service: DashboardService, host: str, port: int):
             return {key:values[0] for key,values in parsed.items()}
 
         def do_POST(self):
-            actions = {'/control/create','/control/cancel','/control/retry','/control/pause','/control/resume'}
+            actions = {'/control/create','/control/cancel','/control/retry','/control/pause','/control/resume','/control/team-activate'}
             if self.path not in actions:
                 self._read_only()
                 return
@@ -324,8 +385,14 @@ def make_server(service: DashboardService, host: str, port: int):
                     fields = self._control_fields({'request_id','run_id','reason'})
                 elif self.path == '/control/retry':
                     fields = self._control_fields({'request_id','run_id'})
+                elif self.path == '/control/team-activate':
+                    fields = self._control_fields({'request_id','template_id'})
                 else:
                     fields = self._control_fields({'request_id'})
+                if self.path == '/control/team-activate':
+                    result = service.start_team(fields['template_id'],fields['request_id'])
+                    self._control_json(200,{'owner':'gateway-owner','result':result})
+                    return
                 controls = service.controls()
                 try:
                     if self.path == '/control/create':
@@ -369,8 +436,9 @@ def main(argv=None):
     parser.add_argument('--host',default='127.0.0.1')
     parser.add_argument('--port',type=int,default=18790)
     parser.add_argument('--synthetic-workspace',type=Path,default=Path(r'C:\ATLAS\workspaces\atlas-synthetic-onboarding') if os.name == 'nt' else Path('/tmp/atlas-synthetic-onboarding'))
+    parser.add_argument('--sandbox-repo',type=Path,default=DEFAULT_SANDBOX if os.name == 'nt' else Path('/tmp/atlas-sandbox-repo'))
     args = parser.parse_args(argv)
-    service = DashboardService(args.db,args.synthetic_workspace,args.command == 'serve')
+    service = DashboardService(args.db,args.synthetic_workspace,args.command == 'serve',sandbox_repo=args.sandbox_repo)
     try:
         if args.command == 'status':
             print(json.dumps({'workOrders':work_orders(service.db),'runs':runs(service.db),'specialists':specialists(service.db)},indent=2))

@@ -75,3 +75,6 @@ Rule: nothing is marked verified without evidence. Updated 2026-11-26.
 
 | ATLAS 2.0 M5 bounded localhost owner controls | ✅ local verified | schema 003, M2 transactional create/cancel/retry/pause/resume, append-only owner events, idempotency/race tests, localhost Host/Origin protections, and full local CI; `docs/verification/atlas2-m5/`; no hosted claim in this entry |
 | M5 remote controls / production execution / real-repo activation | ❌ not implemented | loopback process is the auth boundary; no proxy/tunnel/external listener, production execution, real provider failover, credential change, real-repository activation, or Clearcoat/FieldVault change |
+
+| ATLAS 2.0 M6 sandbox team activation | ✅ local verified | schema 004, all three M4 templates with real M2/Git worktrees/commits in scripted-provider tests, immutable primary-route decisions, retry/review-rejection/restart coverage, and full local CI; `docs/verification/atlas2-m6/`; no hosted or live-provider claim in this entry |
+| M6 real-repository targets / provider failover / M7 | ❌ not implemented | execution confined to `C:\ATLAS\sandbox-repo`; no credential change, remote, production target, provider failover, notification channel, or Clearcoat/FieldVault operation |
