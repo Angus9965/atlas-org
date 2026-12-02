@@ -2,6 +2,7 @@
 from __future__ import annotations
 import hashlib
 import json
+import re
 import sqlite3
 from pathlib import Path, PureWindowsPath
 from datetime import datetime, timezone, timedelta
@@ -13,6 +14,8 @@ from atlas_orchestration import (
 
 ACTIVE = ('running','waiting','verification','blocked')
 STATUS_MAP = {'registered':'ready','in_progress':'running','blocked':'blocked','completed':'completed'}
+CONTROL_OWNER = 'gateway-owner'
+REQUEST_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}')
 
 
 def utcnow():
@@ -29,6 +32,12 @@ def sha256_file(path: Path):
         for chunk in iter(lambda: stream.read(1024*1024), b''):
             digest.update(chunk)
     return digest.hexdigest().upper()
+
+
+def valid_request_id(value):
+    if not isinstance(value,str) or not REQUEST_ID.fullmatch(value):
+        raise ValueError('Owner control request ID must be 8-128 safe characters')
+    return value
 
 
 def connect(path: Path):
@@ -64,7 +73,53 @@ class ControlPlaneService:
     def _run_event(self, run_id, event_type, message, actor, details=None):
         self.db.execute('INSERT INTO run_events(run_id,event_type,message,actor,timestamp,details_json) VALUES(?,?,?,?,?,?)',(run_id,event_type,message,actor,utcnow(),j(details or {})))
 
-    def create_work_order(self, raw, manage_transaction=True):
+    def _has_table(self, name):
+        return self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None
+
+    def _claiming_paused(self):
+        if not self._has_table('control_state'):
+            return False
+        row = self.db.execute("SELECT integer_value FROM control_state WHERE key='claiming_paused'").fetchone()
+        return bool(row and row['integer_value'])
+
+    def _owner_request(self, request_id, action):
+        valid_request_id(request_id)
+        if not self._has_table('owner_control_events'):
+            raise ValueError('Owner controls require schema 003')
+        row = self.db.execute('SELECT action,result_json FROM owner_control_events WHERE request_id=?',(request_id,)).fetchone()
+        if row is None:
+            return None
+        if row['action'] != action:
+            raise ValueError('Owner control request ID was already used for another action')
+        result = dict(json.loads(row['result_json']))
+        result['idempotent'] = True
+        return result
+
+    def _record_owner_control(self, request_id, action, owner, target_id, run_id, work_order_id, result, idempotent=False, details=None):
+        valid_request_id(request_id)
+        if owner != CONTROL_OWNER:
+            raise PermissionError('Only the configured gateway owner may perform owner controls')
+        if action not in {'create','cancel','retry','pause','resume'}:
+            raise ValueError('Unsupported owner control action')
+        result = dict(result)
+        result['idempotent'] = bool(idempotent)
+        result['requestId'] = request_id
+        self.db.execute(
+            'INSERT INTO owner_control_events(request_id,action,owner,target_id,run_id,work_order_id,idempotent,details_json,result_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
+            (request_id,action,owner,target_id,run_id,work_order_id,int(bool(idempotent)),j(details or {}),j(result),utcnow()),
+        )
+        self._audit(owner,f'owner-{action}',work_order_id or run_id or target_id or 'control-plane','Localhost owner control',{'requestId':request_id,'idempotent':bool(idempotent)})
+        if run_id:
+            self._run_event(run_id,'owner-control',f'Owner {action}',owner,{'requestId':request_id,'workOrderId':work_order_id,'idempotent':bool(idempotent)})
+        return result
+
+    def owner_control_status(self):
+        events = []
+        if self._has_table('owner_control_events'):
+            events = [dict(row) for row in self.db.execute('SELECT id,request_id,action,owner,target_id,run_id,work_order_id,idempotent,created_at FROM owner_control_events ORDER BY id DESC LIMIT 50')]
+        return {'claimingPaused':self._claiming_paused(),'events':events}
+
+    def create_work_order(self, raw, manage_transaction=True, acting_owner=None, request_id=None):
         normalized = validate_work_order(raw)
         status = STATUS_MAP.get(raw.get('status','draft'), raw.get('status','draft'))
         if status not in {'draft','awaiting_approval','ready','running','waiting','blocked','verification','completed','failed','cancelled'}:
@@ -83,6 +138,17 @@ class ControlPlaneService:
         if manage_transaction:
             self.db.execute('BEGIN IMMEDIATE')
         try:
+            owner_result = None
+            if acting_owner is not None:
+                if acting_owner != CONTROL_OWNER or normalized['owner'] != acting_owner:
+                    raise PermissionError('Owner control may act only for the configured gateway owner')
+                if normalized['targetClassification'] != 'disposable-synthetic' or normalized['actionClass'] != 'routine-local':
+                    raise PermissionError('Owner-created work orders must be routine disposable-synthetic work')
+                existing = self._owner_request(request_id,'create')
+                if existing is not None:
+                    if manage_transaction:
+                        self.db.execute('COMMIT')
+                    return existing
             self.db.execute(
                 'INSERT INTO work_orders(id,objective_id,title,problem,target_classification,action_class,owner,worker,workspace,role,status,owner_approved,acceptance_tests_json,required_evidence_json,rollback,stop_conditions_json,registered_at,started_at,completed_at,metadata_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 (normalized['id'],raw.get('objectiveId'),normalized['title'],normalized['problem'],normalized['targetClassification'],normalized['actionClass'],normalized['owner'],normalized['worker'],normalized['workspace'],normalized['role'],status,int(bool(raw.get('ownerApproved'))),j(normalized['acceptanceTests']),j(normalized['requiredEvidence']),normalized['rollback'],j(normalized['stopConditions']),raw.get('registeredAt',utcnow()),raw.get('startedAt'),raw.get('completedAt'),j(metadata)),
@@ -91,6 +157,9 @@ class ControlPlaneService:
                 self.db.execute('INSERT INTO work_order_dependencies VALUES(?,?)',(normalized['id'],dependency))
             for path in normalized['ownedPaths']:
                 self.db.execute('INSERT INTO work_order_owned_paths VALUES(?,?)',(normalized['id'],path))
+            if acting_owner is not None:
+                owner_result = {'workOrderId':normalized['id'],'templateId':raw.get('templateId'),'status':status}
+                owner_result = self._record_owner_control(request_id,'create',acting_owner,normalized['id'],None,normalized['id'],owner_result,details={'templateId':raw.get('templateId')})
             self._audit(normalized['owner'],'work-order-created',normalized['id'],'Explicit service command',{'status':status})
             if manage_transaction:
                 self.db.execute('COMMIT')
@@ -98,9 +167,13 @@ class ControlPlaneService:
             if manage_transaction and self.db.in_transaction:
                 self.db.execute('ROLLBACK')
             raise
+        if owner_result is not None:
+            return owner_result
         return self._order(normalized['id'])
 
     def _check_start(self, order, owner_approved, retry_mode=False, synthetic_only=False):
+        if self._claiming_paused():
+            raise PermissionError('Claiming is paused by the gateway owner')
         legacy = dict(order)
         legacy['targetClassification'] = order['target_classification']
         legacy['actionClass'] = order['action_class']
@@ -116,10 +189,10 @@ class ControlPlaneService:
         for dependency in legacy['dependencies']:
             if self._order(dependency)['status'] != 'completed':
                 raise ValueError(f'Dependency {dependency} is not completed')
-        active_rows = [dict(row) for row in self.db.execute('SELECT * FROM work_orders WHERE status IN (?,?,?,?)',ACTIVE)]
+        # Only other orders constrain a new attempt. A blocked/cancelled order's
+        # own historical integration-writer and role flags must not block retry.
+        active_rows = [dict(row) for row in self.db.execute('SELECT * FROM work_orders WHERE status IN (?,?,?,?) AND id<>?',(*ACTIVE,order['id']))]
         for other in active_rows:
-            if other['id'] == order['id']:
-                continue
             other_paths = [row['normalized_path'] for row in self.db.execute('SELECT normalized_path FROM work_order_owned_paths WHERE work_order_id=?',(other['id'],))]
             for left in legacy['ownedPaths']:
                 for right in other_paths:
@@ -145,10 +218,17 @@ class ControlPlaneService:
             raise ValueError('Lease seconds must be an integer from 1 to 3600')
         return (datetime.now(timezone.utc)+timedelta(seconds=seconds)).isoformat()
 
-    def start(self, identifier, worker=None, harness='openclaw', runtime=None, owner_approved=False, retry_mode=False, synthetic_only=False, retry_of=None, lease_seconds=300, max_attempts=3):
+    def start(self, identifier, worker=None, harness='openclaw', runtime=None, owner_approved=False, retry_mode=False, synthetic_only=False, retry_of=None, lease_seconds=300, max_attempts=3, acting_owner=None, owner_request_id=None, owner_action=None):
         self.db.execute('BEGIN IMMEDIATE')
         try:
             order = self._order(identifier)
+            if acting_owner is not None:
+                if acting_owner != CONTROL_OWNER or order['owner'] != acting_owner or owner_action != 'retry':
+                    raise PermissionError('Only the configured gateway owner may retry this work order')
+                existing = self._owner_request(owner_request_id,'retry')
+                if existing is not None:
+                    self.db.execute('COMMIT')
+                    return existing
             evaluation = self._check_start(order, owner_approved, retry_mode, synthetic_only)
             attempt = self.db.execute('SELECT COALESCE(MAX(attempt_number),0)+1 FROM runs WHERE work_order_id=?',(identifier,)).fetchone()[0]
             if attempt > max_attempts:
@@ -167,8 +247,11 @@ class ControlPlaneService:
             self.db.execute('UPDATE work_orders SET status=?,worker=?,started_at=?,owner_approved=?,metadata_json=? WHERE id=?',('running',actual_worker,started,int(bool(owner_approved)),j(metadata),identifier))
             self._run_event(run_id,'started','Run started',actual_worker,{'attempt':attempt,'runtime':runtime,'policy':evaluation})
             self._audit(actual_worker,'run-started',identifier,'Policy, dependency, ownership, and worker-limit checks passed',{'runId':run_id})
+            result = {'runId':run_id,'workOrderId':identifier,'attempt':attempt,'status':'running','leaseExpiresAt':lease_expires,'retryOfRunId':retry_of}
+            if acting_owner is not None:
+                result = self._record_owner_control(owner_request_id,'retry',acting_owner,identifier,run_id,identifier,result,details={'retryOfRunId':retry_of})
             self.db.execute('COMMIT')
-            return {'runId':run_id,'attempt':attempt,'status':'running','leaseExpiresAt':lease_expires,'retryOfRunId':retry_of}
+            return result
         except Exception:
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK')
@@ -227,6 +310,21 @@ class ControlPlaneService:
             raise ValueError(f'Cannot retry run in {previous["status"]}')
         return self.start(previous['work_order_id'],actor,previous['harness'],previous['runtime_identity'],owner_approved,retry_mode=True,synthetic_only=True,retry_of=run_id,lease_seconds=lease_seconds,max_attempts=previous['max_attempts'])
 
+    def owner_retry(self, run_id, owner, request_id, lease_seconds=300):
+        previous = self.db.execute('SELECT r.*,w.owner AS work_order_owner FROM runs r JOIN work_orders w ON w.id=r.work_order_id WHERE r.id=?',(run_id,)).fetchone()
+        if previous is None:
+            raise ValueError('Unknown run')
+        if owner != CONTROL_OWNER or previous['work_order_owner'] != owner:
+            raise PermissionError('Only the configured gateway owner may retry this work order')
+        if previous['status'] not in {'blocked','failed','cancelled'}:
+            raise ValueError(f'Cannot retry run in {previous["status"]}')
+        return self.start(
+            previous['work_order_id'],previous['worker'],previous['harness'],previous['runtime_identity'],
+            False,retry_mode=True,synthetic_only=True,retry_of=run_id,
+            lease_seconds=lease_seconds,max_attempts=previous['max_attempts'],
+            acting_owner=owner,owner_request_id=request_id,owner_action='retry',
+        )
+
     def cancel(self, run_id, actor, reason):
         self.db.execute('BEGIN IMMEDIATE')
         try:
@@ -247,6 +345,71 @@ class ControlPlaneService:
             self._audit(actor,'run-cancelled',run['work_order_id'],reason,{'runId':run_id})
             self.db.execute('COMMIT')
             return {'runId':run_id,'status':'cancelled','idempotent':False}
+        except Exception:
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK')
+            raise
+
+    def owner_cancel(self, run_id, owner, reason, request_id):
+        if not isinstance(reason,str) or not reason.strip() or len(reason) > 500 or any(ord(c) < 32 for c in reason):
+            raise ValueError('Cancellation reason must be a nonempty bounded string without control characters')
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            existing = self._owner_request(request_id,'cancel')
+            if existing is not None:
+                self.db.execute('COMMIT')
+                return existing
+            run = self.db.execute('SELECT r.*,w.owner AS work_order_owner FROM runs r JOIN work_orders w ON w.id=r.work_order_id WHERE r.id=?',(run_id,)).fetchone()
+            if run is None:
+                raise ValueError('Unknown run')
+            if owner != CONTROL_OWNER or run['work_order_owner'] != owner:
+                raise PermissionError('Only the configured gateway owner may cancel this work order')
+            idempotent = run['status'] == 'cancelled'
+            if not idempotent:
+                if run['status'] not in {'running','waiting','verification','blocked','failed'}:
+                    raise ValueError(f'Cannot cancel run in {run["status"]}')
+                ended = utcnow()
+                self.db.execute("UPDATE runs SET status='cancelled',ended_at=?,cancellation_reason=? WHERE id=?",(ended,reason,run_id))
+                self.db.execute("UPDATE work_orders SET status='cancelled' WHERE id=?",(run['work_order_id'],))
+                self._run_event(run_id,'cancelled',reason,owner)
+                self._audit(owner,'run-cancelled',run['work_order_id'],reason,{'runId':run_id,'ownerControl':True})
+            result = {'runId':run_id,'workOrderId':run['work_order_id'],'status':'cancelled'}
+            self._record_owner_control(request_id,'cancel',owner,run['work_order_id'],run_id,run['work_order_id'],result,idempotent=idempotent,details={'reason':reason})
+            self.db.execute('COMMIT')
+            result['idempotent'] = idempotent
+            result['requestId'] = request_id
+            return result
+        except Exception:
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK')
+            raise
+
+    def set_claiming_paused(self, owner, paused, request_id):
+        if type(paused) is not bool:
+            raise ValueError('Paused state must be Boolean')
+        action = 'pause' if paused else 'resume'
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            existing = self._owner_request(request_id,action)
+            if existing is not None:
+                self.db.execute('COMMIT')
+                return existing
+            if owner != CONTROL_OWNER:
+                raise PermissionError('Only the configured gateway owner may change claiming state')
+            current = self._claiming_paused()
+            idempotent = current == paused
+            if not idempotent:
+                self.db.execute(
+                    "INSERT INTO control_state(key,integer_value,updated_at,updated_by) VALUES('claiming_paused',?,?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET integer_value=excluded.integer_value,updated_at=excluded.updated_at,updated_by=excluded.updated_by",
+                    (int(paused),utcnow(),owner),
+                )
+            result = {'claimingPaused':paused}
+            self._record_owner_control(request_id,action,owner,'claiming',None,None,result,idempotent=idempotent)
+            self.db.execute('COMMIT')
+            result['idempotent'] = idempotent
+            result['requestId'] = request_id
+            return result
         except Exception:
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK')

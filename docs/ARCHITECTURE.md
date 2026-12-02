@@ -188,3 +188,11 @@ M4 adds versioned reusable templates for implementation/review, implementation/t
 `tools/atlas_team_routing.py` compiles deterministic, allowlisted routing plans from the five observed assignments in `docs/MODEL-ROUTING.md`. Explicit synthetic availability inputs select the first compatible available route; unknown or unavailable routes are not treated as healthy. Fallback is limited to at most two candidates, and exhaustion fails closed. Cross-upstream-provider fallback is represented as a plan only.
 
 M4 adds no schema migration and does not change M1/M2 authority. Synthetic tests exercise real M2 claim/heartbeat/recovery/retry behavior in temporary databases. M4 does not activate teams, dispatch workers, invoke providers, collect live health, perform real failover, change global routing or credentials, expose dashboard controls, or modify Clearcoat.
+
+## ATLAS 2.0 M5 bounded localhost owner controls
+
+M5 adds schema 003 with durable `claiming_paused` state and append-only `owner_control_events`. The localhost dashboard can create draft work orders from the three M4 templates, cancel active runs, retry blocked runs, and pause/resume claiming. Every write uses M1/M2 `ControlPlaneService` transactions; dashboard GET remains SQLite `mode=ro`/`query_only`, and neither the dashboard nor its adapter contains direct SQL writes.
+
+Creation is limited to routine disposable-synthetic work inside a configured synthetic root and never claims or executes work. Cancellation is idempotent. Retry preserves `retry_of_run_id`, original attempts, and max-attempt limits. Pause blocks new claims/retries but not reads or cancellation. Unique request IDs plus transactional state checks provide idempotency and concurrent-race safety; each unique control request records gateway-owner attribution.
+
+The authorization boundary is the localhost dashboard process itself: loopback binding and peer, exact local Host header, matching same-origin Origin, same-origin Fetch Site when present, bounded form bodies, and action-specific fields. This is not remote authentication. No proxy, tunnel, port forward, external listener, production execution, real provider failover, credential change, real-repository team activation, or Clearcoat/FieldVault operation is provided.

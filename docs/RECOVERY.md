@@ -157,3 +157,11 @@ The dashboard is a read-only projection of the operational store, not a second a
 M4 plans are derived synthetic artifacts, not operational authority or evidence of provider health/failover. Recover and verify the M1/M2 store before associating any new plan with a run. Preserve every original attempt, event, retry parent, and attempt limit. A later plan must name the recovered retry parent explicitly; generating a plan does not create or repair a run.
 
 Templates and route definitions are versioned inputs. After an interrupted synthetic test, rerun schema/integrity checks and the focused M4 suite in a new temporary database, then regenerate the plan from explicit synthetic availability. Do not infer live provider availability, invoke a fallback, modify provider/credential configuration, or activate a team as part of recovery. Schemas 001/002 and legacy JSON remain unchanged.
+
+## 12. M5 owner-control recovery
+
+Preserve the protected pre-003 backup, current database/WAL, all owner-control events, and legacy JSON. Run `integrity`, verify migration 003 checksum, zero foreign-key violations, and evidence rehash before resuming controls. Never delete or rewrite owner events or original attempts to simplify recovery.
+
+`control_state` records whether claiming is paused; `owner_control_events` is the append-only action history. If claiming is paused, reads and cancellation remain available but new claims/retries stay blocked until an explicit localhost resume. After an interrupted retry, inspect `retry_of_run_id` and request IDs before taking another action; a repeated request ID returns its stored result without a second attempt.
+
+Stop the dashboard before database recovery. Restore and verify the database first, then restart only on loopback with the configured synthetic root. The localhost process boundary is not remote authentication and must not be exposed through a proxy or tunnel. No production execution, real provider failover, credential change, real-repository activation, or Clearcoat/FieldVault recovery is authorized by M5.

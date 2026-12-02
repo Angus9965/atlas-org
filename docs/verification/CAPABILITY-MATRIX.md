@@ -72,3 +72,6 @@ Rule: nothing is marked verified without evidence. Updated 2026-11-26.
 
 | ATLAS 2.0 M4 team templates and bounded routing plans | ✅ local verified | three reusable synthetic-only templates, five documented assignments, strict validation, bounded fail-closed fallback plans, 23 focused tests, and synthetic M2 coordination/restart coverage; `docs/verification/atlas2-m4/`; no hosted claim in this entry |
 | M4 worker execution / team activation / real provider fallback | ❌ not implemented | planning only; no provider invocation, live health collection, global routing/credential change, external service, schema migration, dashboard control, or Clearcoat change |
+
+| ATLAS 2.0 M5 bounded localhost owner controls | ✅ local verified | schema 003, M2 transactional create/cancel/retry/pause/resume, append-only owner events, idempotency/race tests, localhost Host/Origin protections, and full local CI; `docs/verification/atlas2-m5/`; no hosted claim in this entry |
+| M5 remote controls / production execution / real-repo activation | ❌ not implemented | loopback process is the auth boundary; no proxy/tunnel/external listener, production execution, real provider failover, credential change, real-repository activation, or Clearcoat/FieldVault change |

@@ -430,3 +430,27 @@ python -B tools/atlas_team_routing.py plan `
 ```
 
 Availability values are explicit synthetic inputs, never live health. Unknown/unavailable routes are skipped only within each member's fallback bound; no available compatible route fails closed. The CLI does not connect to a database, provider, credential store, worker runtime, or external service. Do not use real application workspaces, treat a plan as worker dispatch, or infer that fallback actually occurred.
+
+## 13. M5 bounded owner controls
+
+Create a consistent protected SQLite backup and run `integrity` before migration. Apply schema 003 only after 001/002 are present:
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_control_plane.py apply-schema --db C:\ATLAS\state\atlas-control-plane.db --schema C:\ATLAS\org\schema\atlas2-m1\003_owner_controls.sql
+python -B C:\ATLAS\org\tools\atlas_control_plane.py integrity --db C:\ATLAS\state\atlas-control-plane.db --output <new-protected-report.json>
+```
+
+Start the dashboard with the designated synthetic root:
+
+```powershell
+python -B C:\ATLAS\org\tools\atlas_dashboard.py serve --db C:\ATLAS\state\atlas-control-plane.db --host 127.0.0.1 --port 18790 --synthetic-workspace C:\ATLAS\workspaces\atlas-synthetic-onboarding
+```
+
+Open `http://127.0.0.1:18790/controls`. The dashboard process is the authorization boundary: loopback binding/peer plus exact local Host and same-origin POST checks. It is not remote authentication. Never expose it through a proxy, tunnel, port forward, external hostname, or non-loopback listener.
+
+- Create from an M4 template creates a draft inside the synthetic root only; it does not claim or execute work.
+- Cancel uses the M2 cancellation transition and is idempotent.
+- Retry uses bounded M2 retry and preserves the original attempt and retry lineage. Resume claiming before retrying while paused.
+- Pause blocks new claims/retries; reads and cancellation remain available. Resume restores claiming.
+
+Every unique request appends a gateway-owner event. Repeating the same request ID returns its stored result without another event. Run `python -B -m unittest testing.test_owner_controls -v` for focused verification.

@@ -1,18 +1,24 @@
-"""ATLAS2 M3 localhost read-only owner dashboard.
+"""ATLAS2 M3/M5 localhost owner dashboard.
 
-SQLite URI mode=ro and PRAGMA query_only enforce the boundary. No control actions.
+GET queries use SQLite URI mode=ro and PRAGMA query_only. M5 POST controls are
+localhost-only and delegate every write to M1/M2 transactional services.
 """
 from __future__ import annotations
 import argparse
 import html
+import ipaddress
 import json
+import os
 import sqlite3
+import uuid
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlparse, parse_qs
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from atlas_owner_controls import OwnerControls
+
 STATUS_VALUES = {'draft','awaiting_approval','ready','running','waiting','blocked','verification','completed','failed','cancelled'}
-ALLOWED_EVENT_TYPES = {'blocked','cancelled','failed','heartbeat','started','completed','verification','lease_expired'}
+ALLOWED_EVENT_TYPES = {'blocked','cancelled','failed','heartbeat','started','completed','verification','lease_expired','owner-control'}
 
 
 def connect_readonly(path: Path):
@@ -88,7 +94,7 @@ def link_run(run_id):
     return '/run?' + urlencode({'id':run_id})
 
 
-def layout(title, body):
+def layout(title, body, controls_enabled=False, claiming_paused=False):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta http-equiv="refresh" content="60"><title>'+e(title)+'</title><style>'
             'body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17202a}main{max-width:1500px;margin:auto;padding:24px}'
@@ -96,8 +102,8 @@ def layout(title, body):
             'table{border-collapse:collapse;width:100%;background:white;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e8ee;vertical-align:top}'
             'th{background:#edf1f5;position:sticky;top:0}a{color:#0645ad;text-decoration:none}a:hover,a:focus{text-decoration:underline}.status{font-weight:600;white-space:nowrap}'
             '.scroll{overflow-x:auto;margin-bottom:24px}.muted{color:#5d6975;font-size:13px}.badge{display:inline-block;padding:2px 7px;border-radius:5px;background:#e7edf3}'
-            '</style></head><body><main><nav aria-label="Dashboard"><a href="/">Overview</a> · <a href="/runs">Runs</a> · <a href="/specialists">Specialists</a> · <a href="/health">Health</a></nav>'
-            '<p class="muted">Read-only local owner dashboard · queries only · no control actions · refreshes every 60 seconds</p>'+body+'</main></body></html>')
+            '</style></head><body><main><nav aria-label="Dashboard"><a href="/">Overview</a> · <a href="/runs">Runs</a> · <a href="/specialists">Specialists</a> · <a href="/health">Health</a>'+(' · <a href="/controls">Owner controls</a>' if controls_enabled else '')+'</nav>'
+            +('<p class="muted">Localhost owner controls · synthetic work only · claiming '+('paused' if claiming_paused else 'active')+' · no remote access</p>' if controls_enabled else '<p class="muted">Read-only local owner dashboard · queries only · no control actions · refreshes every 60 seconds</p>')+body+'</main></body></html>')
 
 
 def overview(service):
@@ -110,7 +116,8 @@ def overview(service):
     for order in work_orders(db):
         orders += '<tr><td>'+e(order['id'])+'</td><td>'+e(order['title'])+'</td><td>'+e(order['worker'])+'</td><td>'+e(order['role'])+'</td><td class="status">'+e(order['status'])+'</td><td>'+e(order['target_classification'])+' / '+e(order['action_class'])+'</td><td>'+e(order['registered_at'])+'</td><td>'+e(order['started_at'])+'</td><td>'+e(order['completed_at'])+'</td></tr>'
     orders += '</tbody></table></div>'
-    return layout('ATLAS owner dashboard',cards+active+orders)
+    status = service.control_status()
+    return layout('ATLAS owner dashboard',cards+active+orders,service.controls_enabled,status['claimingPaused'])
 
 
 def run_table(records):
@@ -147,9 +154,63 @@ def specialists_page(service):
     return body+'</tbody></table></div>'
 
 
+def request_field():
+    return '<input type="hidden" name="request_id" value="req-'+uuid.uuid4().hex+'">'
+
+
+def controls_page(service):
+    status = service.control_status()
+    body = '<h1>Bounded owner controls</h1><p class="muted">Controls run only inside this localhost dashboard process. Loopback binding, loopback peer, an exact local Host header, and a same-origin POST are the authorization boundary. This is not remote authentication: never use a proxy, tunnel, port forward, or external listener. Any action is limited to disposable synthetic work and is recorded with gateway-owner attribution.</p>'
+    if status.get('migrationRequired'):
+        return layout('Owner controls',body+'<h2>Schema 003 required</h2><p>Owner controls are unavailable until the reviewed migration is applied.</p>',True,False)
+    body += '<section class="cards"><div class="card"><strong>Claiming</strong><br>'+('paused' if status['claimingPaused'] else 'active')+'</div></section>'
+    action = 'resume' if status['claimingPaused'] else 'pause'
+    body += '<form method="post" action="/control/'+action+'">'+request_field()+'<button type="submit">'+action.title()+' claiming</button></form>'
+    body += '<h2>Create from M4 template</h2><form method="post" action="/control/create">'+request_field()
+    body += '<label>Template <select name="template_id">'+''.join('<option value="'+e(item)+'">'+e(item)+'</option>' for item in ('implementation-review','implementation-test','research-review'))+'</select></label> '
+    body += '<label>Title <input name="title" maxlength="120" placeholder="Synthetic owner work"></label> '
+    body += '<label>Workspace <input name="workspace" size="60" value="'+e(service.synthetic_workspace)+'"></label> <button type="submit">Create synthetic work order</button></form>'
+    body += '<p class="muted">Creation records a draft work order only. It does not claim a run, activate a team, invoke a provider, or execute work.</p>'
+    records = runs(service.db)
+    active = [run for run in records if run['status'] in {'running','waiting','verification'}]
+    blocked = [run for run in records if run['status'] == 'blocked']
+    body += '<h2>Cancel active runs</h2>'
+    if not active:
+        body += '<p class="muted">No active runs.</p>'
+    for run in active:
+        body += '<form method="post" action="/control/cancel">'+request_field()+'<input type="hidden" name="run_id" value="'+e(run['id'])+'"><code>'+e(run['id'])+'</code> <input name="reason" maxlength="500" value="Owner cancellation from localhost"> <button type="submit">Cancel</button></form>'
+    body += '<h2>Retry blocked runs</h2>'
+    if not blocked:
+        body += '<p class="muted">No blocked runs.</p>'
+    for run in blocked:
+        body += '<form method="post" action="/control/retry">'+request_field()+'<input type="hidden" name="run_id" value="'+e(run['id'])+'"><code>'+e(run['id'])+'</code> <button type="submit">Retry attempt '+e(run['attempt_number'] + 1)+' / '+e(run['max_attempts'])+'</button></form>'
+    body += '<h2>Owner-control events</h2><div class="scroll"><table><thead><tr><th>ID</th><th>Action</th><th>Owner</th><th>Request</th><th>Run</th><th>Work order</th><th>Idempotent</th><th>Created</th></tr></thead><tbody>'
+    for event in status['events']:
+        body += '<tr><td>'+e(event['id'])+'</td><td>'+e(event['action'])+'</td><td>'+e(event['owner'])+'</td><td>'+e(event['request_id'])+'</td><td>'+e(event['run_id'])+'</td><td>'+e(event['work_order_id'])+'</td><td>'+e(event['idempotent'])+'</td><td>'+e(event['created_at'])+'</td></tr>'
+    body += '</tbody></table></div>'
+    return layout('Owner controls',body,True,status['claimingPaused'])
+
+
 class DashboardService:
-    def __init__(self, database: Path):
+    def __init__(self, database: Path, synthetic_workspace: Path | None = None, controls_enabled: bool = False):
+        self.database = Path(database).resolve()
+        self.synthetic_workspace = Path(synthetic_workspace).resolve() if synthetic_workspace is not None else None
+        self.controls_enabled = bool(controls_enabled and self.synthetic_workspace is not None)
         self.db = connect_readonly(database)
+
+    def control_status(self):
+        if not self.controls_enabled:
+            return {'claimingPaused':False,'events':[]}
+        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_control_events'").fetchone():
+            return {'claimingPaused':False,'events':[],'migrationRequired':True}
+        paused = self.db.execute("SELECT integer_value FROM control_state WHERE key='claiming_paused'").fetchone()
+        events = rows(self.db,'SELECT id,request_id,action,owner,target_id,run_id,work_order_id,idempotent,created_at FROM owner_control_events ORDER BY id DESC LIMIT 50')
+        return {'claimingPaused':bool(paused and paused[0]),'events':events,'migrationRequired':False}
+
+    def controls(self):
+        if not self.controls_enabled:
+            raise PermissionError('Owner controls are not enabled for this dashboard service')
+        return OwnerControls(self.database,self.synthetic_workspace)
 
 
 def make_server(service: DashboardService, host: str, port: int):
@@ -170,7 +231,8 @@ def make_server(service: DashboardService, host: str, port: int):
 
         def do_GET(self):
             if self.path == '/health':
-                self._send(200,json.dumps({'status':'ok','readOnly':True}),'application/json; charset=utf-8')
+                status = service.control_status()
+                self._send(200,json.dumps({'status':'ok','readOnly':not service.controls_enabled,'controlsEnabled':service.controls_enabled,'claimingPaused':status['claimingPaused']}),'application/json; charset=utf-8')
                 return
             if self.path == '/':
                 self._send(200,overview(service))
@@ -180,6 +242,12 @@ def make_server(service: DashboardService, host: str, port: int):
                 return
             if self.path == '/specialists':
                 self._send(200,specialists_page(service))
+                return
+            if self.path == '/controls':
+                if not service.controls_enabled:
+                    self._send(404,layout('Not found','<h1>Not found</h1>'))
+                else:
+                    self._send(200,controls_page(service))
                 return
             if self.path.startswith('/run?') or self.path.startswith('/run/'):
                 from urllib.parse import urlparse, parse_qs
@@ -193,10 +261,96 @@ def make_server(service: DashboardService, host: str, port: int):
                 return
             self._send(404,layout('Not found','<h1>Not found</h1>'))
 
-        def _read_only(self):
-            self._send(405,json.dumps({'error':'Read-only dashboard; control actions are not supported','allow':'GET'}),'application/json; charset=utf-8')
+        def _control_json(self, status, value):
+            self._send(status,json.dumps(value),'application/json; charset=utf-8')
 
-        do_POST = _read_only
+        def _authorize_control(self):
+            try:
+                peer = ipaddress.ip_address(self.client_address[0])
+            except ValueError:
+                peer = None
+            if peer is None or not peer.is_loopback:
+                self._control_json(403,{'error':'Owner controls require a loopback client'})
+                return False
+            host = self.headers.get('Host','')
+            port = self.server.server_port
+            if host not in {f'127.0.0.1:{port}',f'localhost:{port}',f'[::1]:{port}'}:
+                self._control_json(403,{'error':'Owner controls require an exact localhost Host header'})
+                return False
+            if self.headers.get('Origin','') != f'http://{host}':
+                self._control_json(403,{'error':'Owner controls require a same-origin POST'})
+                return False
+            if self.headers.get('Sec-Fetch-Site','same-origin') != 'same-origin':
+                self._control_json(403,{'error':'Cross-site owner controls are forbidden'})
+                return False
+            return True
+
+        def _control_fields(self, allowed):
+            if self.headers.get('Transfer-Encoding'):
+                raise ValueError('Transfer encoding is not supported')
+            content_type = self.headers.get('Content-Type','').split(';',1)[0].strip().casefold()
+            if content_type != 'application/x-www-form-urlencoded':
+                raise ValueError('Owner controls require form encoding')
+            try:
+                length = int(self.headers.get('Content-Length',''))
+            except ValueError:
+                raise ValueError('A bounded Content-Length is required')
+            if not 0 < length <= 16384:
+                raise ValueError('Owner control body must be 1-16384 bytes')
+            try:
+                payload = self.rfile.read(length).decode('utf-8')
+                parsed = parse_qs(payload,keep_blank_values=True,max_num_fields=20)
+            except (UnicodeError,ValueError) as exc:
+                raise ValueError('Invalid owner control form') from exc
+            if any(len(values) != 1 for values in parsed.values()):
+                raise ValueError('Duplicate form fields are forbidden')
+            if set(parsed) != set(allowed):
+                raise ValueError('Owner control fields do not match the action schema')
+            return {key:values[0] for key,values in parsed.items()}
+
+        def do_POST(self):
+            actions = {'/control/create','/control/cancel','/control/retry','/control/pause','/control/resume'}
+            if self.path not in actions:
+                self._read_only()
+                return
+            if not service.controls_enabled or not self._authorize_control():
+                if not service.controls_enabled:
+                    self._control_json(403,{'error':'Owner controls are not enabled'})
+                return
+            try:
+                if self.path == '/control/create':
+                    fields = self._control_fields({'request_id','template_id','title','workspace'})
+                elif self.path == '/control/cancel':
+                    fields = self._control_fields({'request_id','run_id','reason'})
+                elif self.path == '/control/retry':
+                    fields = self._control_fields({'request_id','run_id'})
+                else:
+                    fields = self._control_fields({'request_id'})
+                controls = service.controls()
+                try:
+                    if self.path == '/control/create':
+                        result = controls.create_from_template(fields['template_id'],fields['workspace'],fields['title'],fields['request_id'])
+                    elif self.path == '/control/cancel':
+                        result = controls.cancel(fields['run_id'],fields['reason'],fields['request_id'])
+                    elif self.path == '/control/retry':
+                        result = controls.retry(fields['run_id'],fields['request_id'])
+                    elif self.path == '/control/pause':
+                        result = controls.pause(fields['request_id'])
+                    else:
+                        result = controls.resume(fields['request_id'])
+                finally:
+                    controls.close()
+                self._control_json(200,{'owner':'gateway-owner','result':result})
+            except PermissionError as exc:
+                self._control_json(403,{'error':str(exc)})
+            except (ValueError,OSError) as exc:
+                self._control_json(400,{'error':str(exc)})
+            except sqlite3.Error:
+                self._control_json(409,{'error':'Transactional owner control failed'})
+
+        def _read_only(self):
+            self._send(405,json.dumps({'error':'Unsupported dashboard route or method'}),'application/json; charset=utf-8')
+
         do_PUT = _read_only
         do_DELETE = _read_only
         do_PATCH = _read_only
@@ -214,8 +368,9 @@ def main(argv=None):
     parser.add_argument('--output',type=Path)
     parser.add_argument('--host',default='127.0.0.1')
     parser.add_argument('--port',type=int,default=18790)
+    parser.add_argument('--synthetic-workspace',type=Path,default=Path(r'C:\ATLAS\workspaces\atlas-synthetic-onboarding') if os.name == 'nt' else Path('/tmp/atlas-synthetic-onboarding'))
     args = parser.parse_args(argv)
-    service = DashboardService(args.db)
+    service = DashboardService(args.db,args.synthetic_workspace,args.command == 'serve')
     try:
         if args.command == 'status':
             print(json.dumps({'workOrders':work_orders(service.db),'runs':runs(service.db),'specialists':specialists(service.db)},indent=2))
@@ -228,7 +383,7 @@ def main(argv=None):
             print(json.dumps({'output':str(args.output),'readOnly':True},indent=2))
         else:
             server = make_server(service,args.host,args.port)
-            print(json.dumps({'url':f'http://{args.host}:{server.server_port}/','readOnly':True}),flush=True)
+            print(json.dumps({'url':f'http://{args.host}:{server.server_port}/','readOnly':False,'controlsEnabled':True,'syntheticWorkspace':str(service.synthetic_workspace)}),flush=True)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
