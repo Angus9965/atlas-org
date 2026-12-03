@@ -1,0 +1,14 @@
+{
+  "milestone": "ATLAS2-M9",
+  "scope": "production-readiness hardening review, backup automation, dependency audit, interoperability assessment only",
+  "backupAutomation": {
+    "tool": "tools/atlas_ops_backup.py",
+    "checksumVerified": true,
+    "rotation": "bounded newest-N",
+    "restoreDrill": "scratch-only, integrity_check + row counts, live DB never overwritten"
+  },
+  "threatModel": "docs/verification/atlas2-m9/hardening-pack.md — C/H/M/L, no C findings, T1 localhost boundary H accepted-risk sign-off requested",
+  "dependencyAudit": "stdlib-only ATLAS2 runtime; pinned host tools; report-only, no upgrades",
+  "interoperability": "assessment + recommendation only; stay decoupled; one-way redacted summaries at most; no integration implemented",
+  "excluded": {"production": true, "credentialChanges": true, "externalServices": true, "clearcoat": true, "fieldVault": true, "integrationImplementation": true}
+}
