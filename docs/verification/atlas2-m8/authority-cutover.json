@@ -1,0 +1,38 @@
+{
+  "milestone": "ATLAS2-M8",
+  "scope": "owner-summary notifications only; no new external accounts; no email/SMS/paid services",
+  "channels": {
+    "desktop": {"first": true, "default": true, "kind": "windows-toast"},
+    "hermes-whatsapp": {
+      "optional": true,
+      "documentedPath": "hermes send --to whatsapp:Angus --quiet <summary>",
+      "hermesConfigRead": false,
+      "hermesConfigModified": false,
+      "credentialRead": false
+    }
+  },
+  "events": ["milestone", "blocker", "quota"],
+  "contentRules": {
+    "summariesOnly": true,
+    "maxCharsAfterPrefix": 280,
+    "secretLikeMaterialRejected": true,
+    "noTranscripts": true,
+    "noSecrets": true
+  },
+  "controls": {
+    "perEventConfig": true,
+    "quietHours": "HH:MM-HH:MM local",
+    "rateLimitedPerEvent": true,
+    "appendOnlyHistory": true,
+    "idempotentOwnerPolicyRequests": true
+  },
+  "excluded": {
+    "newAccounts": true,
+    "email": true,
+    "sms": true,
+    "paidServices": true,
+    "production": true,
+    "clearcoat": true,
+    "fieldVault": true
+  }
+}

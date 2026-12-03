@@ -99,7 +99,7 @@ class ControlPlaneService:
         valid_request_id(request_id)
         if owner != CONTROL_OWNER:
             raise PermissionError('Only the configured gateway owner may perform owner controls')
-        if action not in {'create','cancel','retry','pause','resume','route-policy'}:
+        if action not in {'create','cancel','retry','pause','resume','route-policy','notify-policy'}:
             raise ValueError('Unsupported owner control action')
         result = dict(result)
         result['idempotent'] = bool(idempotent)
