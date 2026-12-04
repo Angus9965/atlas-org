@@ -1,6 +1,7 @@
 """M11 end-to-end activation test: docs-writing + data-analysis templates,
-sandbox-only, scripted provider, temp control plane. CI-discoverable."""
+sandbox-only, scripted provider, temp control plane. CI-discoverable, OS-portable."""
 import json
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -19,7 +20,39 @@ from atlas_team_activation import TeamActivationService  # noqa: E402
 from test_team_activation import ScriptedProvider  # noqa: E402
 
 SCHEMAS = sorted((ROOT / 'schema' / 'atlas2-m1').glob('00*.sql'))
-SANDBOX_SRC = Path(r'C:\ATLAS\sandbox-repo')
+
+
+def sandbox_source() -> Path:
+    """Locate the disposable synthetic sandbox repo portably."""
+    env = os.environ.get('ATLAS_SANDBOX_REPO')
+    if env:
+        return Path(env)
+    win = Path(r'C:\ATLAS\sandbox-repo')
+    if win.is_dir():
+        return win
+    # CI fallback: build a minimal disposable synthetic repo in temp
+    tmp = Path(tempfile.mkdtemp(prefix='m11-sandbox-src-'))
+    subprocess.run(['git', 'init', '-q', '-b', 'main', str(tmp)], check=True)
+    subprocess.run(['git', '-C', str(tmp), 'config', 'user.name', 'Synthetic Test'], check=True)
+    subprocess.run(['git', '-C', str(tmp), 'config', 'user.email', 'synthetic@localhost'], check=True)
+    (tmp / 'src').mkdir()
+    (tmp / 'src' / 'team_math.py').write_text('def add(left, right):\n    return left + right\n', encoding='utf-8')
+    (tmp / 'tests').mkdir()
+    (tmp / 'tests' / 'test_team_math.py').write_text('import unittest\nfrom src.team_math import add\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2,3),5)\n', encoding='utf-8')
+    subprocess.run(['git', '-C', str(tmp), 'add', '-A'], check=True)
+    subprocess.run(['git', '-C', str(tmp), 'commit', '-q', '-m', 'synthetic seed'], check=True)
+    return tmp
+
+
+def make_sandbox(tmp: Path) -> Path:
+    """Clone the synthetic sandbox with a local-only git identity (CI runners have none)."""
+    src = sandbox_source()
+    sandbox = tmp / 'sandbox'
+    subprocess.run(['git', 'clone', '-q', '--no-local', str(src), str(sandbox)], check=True)
+    subprocess.run(['git', '-C', str(sandbox), 'remote', 'remove', 'origin'], check=True)
+    subprocess.run(['git', '-C', str(sandbox), 'config', 'user.name', 'Synthetic Test'], check=True)
+    subprocess.run(['git', '-C', str(sandbox), 'config', 'user.email', 'synthetic@localhost'], check=True)
+    return sandbox
 
 
 class M11ActivationTests(unittest.TestCase):
@@ -28,11 +61,7 @@ class M11ActivationTests(unittest.TestCase):
         self.db = self.tmp / 'cp.db'
         for s in SCHEMAS:
             apply_schema(self.db, s)
-        self.sandbox = self.tmp / 'sandbox'
-        subprocess.run(['git', 'clone', '-q', '--no-local', str(SANDBOX_SRC), str(self.sandbox)], check=True)
-        subprocess.run(['git', '-C', str(self.sandbox), 'remote', 'remove', 'origin'], check=True)
-        subprocess.run(['git', '-C', str(self.sandbox), 'config', 'user.name', 'atlas-synthetic'], check=True)
-        subprocess.run(['git', '-C', str(self.sandbox), 'config', 'user.email', 'atlas-synthetic@local'], check=True)
+        self.sandbox = make_sandbox(self.tmp)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
