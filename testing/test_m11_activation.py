@@ -23,9 +23,9 @@ SCHEMAS = sorted((ROOT / 'schema' / 'atlas2-m1').glob('00*.sql'))
 
 
 def sandbox_source() -> Path:
-    """Locate the disposable synthetic sandbox repo portably."""
+    """Locate the disposable synthetic sandbox repo portably; build a minimal one if absent."""
     env = os.environ.get('ATLAS_SANDBOX_REPO')
-    if env:
+    if env and Path(env).is_dir():
         return Path(env)
     win = Path(r'C:\ATLAS\sandbox-repo')
     if win.is_dir():
