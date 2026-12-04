@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from atlas_team_routing import validate_team_templates  # noqa: E402
 
-CATALOG = json.loads(Path('C:/ATLAS/org/config/atlas2/model-routing.json').read_text(encoding='utf-8'))
-TPL = json.loads(Path('C:/ATLAS/org/config/atlas2/team-templates.json').read_text(encoding='utf-8'))
+CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'config' / 'atlas2' / 'model-routing.json').read_text(encoding='utf-8'))
+TPL = json.loads((Path(__file__).resolve().parents[1] / 'config' / 'atlas2' / 'team-templates.json').read_text(encoding='utf-8'))
 
 
 class M11TemplateTests(unittest.TestCase):

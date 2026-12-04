@@ -22,37 +22,11 @@ from test_team_activation import ScriptedProvider  # noqa: E402
 SCHEMAS = sorted((ROOT / 'schema' / 'atlas2-m1').glob('00*.sql'))
 
 
-def sandbox_source() -> Path:
-    """Locate the disposable synthetic sandbox repo portably; build a minimal one if absent."""
-    env = os.environ.get('ATLAS_SANDBOX_REPO')
-    if env and Path(env).is_dir():
-        return Path(env)
-    win = Path(r'C:\ATLAS\sandbox-repo')
-    if win.is_dir():
-        return win
-    # CI fallback: build a minimal disposable synthetic repo in temp
-    tmp = Path(tempfile.mkdtemp(prefix='m11-sandbox-src-'))
-    subprocess.run(['git', 'init', '-q', '-b', 'main', str(tmp)], check=True)
-    subprocess.run(['git', '-C', str(tmp), 'config', 'user.name', 'Synthetic Test'], check=True)
-    subprocess.run(['git', '-C', str(tmp), 'config', 'user.email', 'synthetic@localhost'], check=True)
-    (tmp / 'src').mkdir()
-    (tmp / 'src' / 'team_math.py').write_text('def add(left, right):\n    return left + right\n', encoding='utf-8')
-    (tmp / 'tests').mkdir()
-    (tmp / 'tests' / 'test_team_math.py').write_text('import unittest\nfrom src.team_math import add\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2,3),5)\n', encoding='utf-8')
-    subprocess.run(['git', '-C', str(tmp), 'add', '-A'], check=True)
-    subprocess.run(['git', '-C', str(tmp), 'commit', '-q', '-m', 'synthetic seed'], check=True)
-    return tmp
-
-
 def make_sandbox(tmp: Path) -> Path:
-    """Clone the synthetic sandbox with a local-only git identity (CI runners have none)."""
-    src = sandbox_source()
-    sandbox = tmp / 'sandbox'
-    subprocess.run(['git', 'clone', '-q', '--no-local', str(src), str(sandbox)], check=True)
-    subprocess.run(['git', '-C', str(sandbox), 'remote', 'remove', 'origin'], check=True)
-    subprocess.run(['git', '-C', str(sandbox), 'config', 'user.name', 'Synthetic Test'], check=True)
-    subprocess.run(['git', '-C', str(sandbox), 'config', 'user.email', 'synthetic@localhost'], check=True)
-    return sandbox
+    """Build a disposable synthetic sandbox from scratch (OS-portable, like test_team_activation.make_repo)."""
+    sys.path.insert(0, str(ROOT / 'testing'))
+    from test_team_activation import make_repo
+    return make_repo(tmp / 'sandbox')
 
 
 class M11ActivationTests(unittest.TestCase):
