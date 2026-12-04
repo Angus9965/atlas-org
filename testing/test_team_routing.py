@@ -91,12 +91,12 @@ class TeamRoutingTests(unittest.TestCase):
         result = validate_configuration(self.teams, self.routing)
         self.assertTrue(result["valid"])
         self.assertEqual(result["routeCount"], 5)
-        self.assertEqual(result["templateCount"], 5)  # M4 x3 + M11 docs-writing, data-analysis
+        self.assertEqual(result["templateCount"], 6)  # M4 x3 + M11 x2 + M12 notify-ops
         for flag in ("executionImplemented", "teamActivated", "providerInvoked", "configurationChanged"):
             self.assertFalse(result[flag])
 
     def test_all_shipped_templates_are_reusable_and_deterministic(self):
-        for template_id in ("implementation-review", "implementation-test", "research-review", "docs-writing", "data-analysis"):
+        for template_id in ("implementation-review", "implementation-test", "research-review", "docs-writing", "data-analysis", "notify-ops"):
             with self.subTest(template=template_id):
                 kwargs = {"template_id": template_id, "owned_paths": self.paths_for(template_id)}
                 first = self.make_plan(**kwargs)

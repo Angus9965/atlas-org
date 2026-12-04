@@ -169,6 +169,39 @@
           "maxFallbacks": 1
         }
       ]
+    },
+    {
+      "id": "notify-ops",
+      "version": 1,
+      "syntheticOnly": true,
+      "leaseSeconds": 240,
+      "heartbeatSeconds": 60,
+      "maxAttempts": 2,
+      "members": [
+        {
+          "id": "notifier",
+          "specialist": "devops",
+          "role": "implementer",
+          "integrationWriter": true,
+          "capability": "coordination",
+          "routes": [
+            "openclaw-nemotron"
+          ],
+          "maxFallbacks": 0
+        },
+        {
+          "id": "reviewer",
+          "specialist": "reviewer",
+          "role": "reviewer",
+          "integrationWriter": false,
+          "capability": "review",
+          "routes": [
+            "opencode-mistral-large-4",
+            "openclaw-nemotron"
+          ],
+          "maxFallbacks": 1
+        }
+      ]
     }
   ]
 }
